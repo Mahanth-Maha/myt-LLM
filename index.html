@@ -431,6 +431,12 @@
         <section id="benchmarks">
             <h2>Zero-Shot Benchmark Comparison</h2>
             <p>All models and open-source baselines were evaluated locally on the same GPU (RTX 4060, bf16 weights, fp32 log-softmax) using <code>lm-evaluation-harness</code> (v0.4.13) via <code>benchmarks/eval_lmeval.py</code>. Metrics report <code>acc_norm</code> (%) for HellaSwag, PIQA, ARC-E, ARC-C; <code>acc</code> (%) for WinoGrande and LAMBADA; and tokenizer-independent <code>BPB</code> (lower is better) for WikiText-2.</p>
+
+            <div class="figure-box" style="margin-bottom: 22px;">
+                <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Unified Performance Scorecard" style="border-radius: 10px;">
+                <div class="figure-cap"><strong>Performance Scorecard:</strong> Head-to-head zero-shot reasoning and language modeling comparison of <code>myT-LLM-390M</code> (v1 &amp; v2) against peer open-source baselines on the identical local harness. Best result per row in bold.</div>
+            </div>
+
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -764,7 +770,7 @@ python benchmarks/generate.py \
             <div class="highlights">
                 <div class="highlight-card">
                     <h3><i class="fas fa-file-pdf" style="color:#d45d0e"></i> Technical Report</h3>
-                    <p>Full 6-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
+                    <p>Full 7-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
                     <a href="./paper/myT_LLM_Technical_Report.pdf" class="my-link" target="_blank">Download PDF &rarr;</a> &nbsp;|&nbsp;
                     <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/paper/myT_LLM_Technical_Report.tex" class="my-link" target="_blank">LaTeX Source</a></p>
                 </div>
