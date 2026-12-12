@@ -12,13 +12,13 @@
 <p align="center">
   <a href="./paper/myT_LLM_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical_Report-PDF-b31b1b?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Technical Report" /></a>
   <a href="https://mahanth-maha.github.io/myt-LLM/"><img src="https://img.shields.io/badge/Project_Page-Live-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Page" /></a>
-  <a href="https://huggingface.co/myalla"><img src="https://img.shields.io/badge/Hugging_Face-Models-ffb000?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face" /></a>
+  <a href="https://huggingface.co/collections/myalla/myt-llm-6b1cd9826175265f252ca3e7"><img src="https://img.shields.io/badge/Hugging_Face-Collection-ffb000?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Collection" /></a>
   <a href="./benchmarks/results/BENCHMARKS.md"><img src="https://img.shields.io/badge/Benchmarks-Full_Report-16a34a?style=for-the-badge" alt="Benchmarks" /></a>
   <img src="https://img.shields.io/badge/PyTorch-BF16_%7C_FlashAttn-ee4c2c?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
 </p>
 
 <p align="center">
-  <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner" width="76%" />
+  <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner" width="100%" />
 </p>
 
 ---
@@ -175,7 +175,7 @@ myT-LLM/
 If you find **myT-LLM** or its technical report useful in your work, please cite:
 
 ```bibtex
-@techreport{yalla2025mytllm,
+@techreport{myalla2025mytllm,
   title   = {myT-LLM: Designing, Ablating, and Pre-Training Decoder-Only Foundation Language Models from Scratch},
   author  = {Mahanth Yalla},
   institution = {Indian Institute of Science (IISc), Bengaluru},
