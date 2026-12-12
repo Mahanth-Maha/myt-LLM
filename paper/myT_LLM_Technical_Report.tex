@@ -213,7 +213,14 @@ No baseline numbers were copied from external papers. Every myT-LLM checkpoint (
 
 \subsection{Peer-Matched Zero-Shot Comparison}
 
-Table~\ref{tab:peer} and Figure~\ref{fig:bench} compare our 392M models against scale- and compute-matched open-source peers, including \textbf{Cerebras-GPT-256M/590M}~\cite{dey2023cerebras}, \textbf{GPT-2}~\cite{radford2019gpt2}, \textbf{Pythia-160M}, token-matched \textbf{Pythia-410M @ step 5000 (10.5B tokens)}~\cite{biderman2023pythia}, and \textbf{OPT-350M}~\cite{zhang2022opt}.
+Figure~\ref{fig:scorecard}, Table~\ref{tab:peer}, and Figure~\ref{fig:bench} compare our 392M models against scale- and compute-matched open-source peers, including \textbf{Cerebras-GPT-256M/590M}~\cite{dey2023cerebras}, \textbf{GPT-2}~\cite{radford2019gpt2}, \textbf{Pythia-160M}, token-matched \textbf{Pythia-410M @ step 5000 (10.5B tokens)}~\cite{biderman2023pythia}, and \textbf{OPT-350M}~\cite{zhang2022opt}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../assets/images/benchmark_scorecard.png}
+  \caption{Unified performance scorecard of \texttt{myT-LLM-390M} (v1 and v2, 10.3B tokens) against peer open-source baselines across all zero-shot reasoning and language modeling benchmarks (identical local RTX~4060 harness, bf16). Bold indicates the best score in each row.}
+  \label{fig:scorecard}
+\end{figure}
 
 \begin{table}[H]
 \centering

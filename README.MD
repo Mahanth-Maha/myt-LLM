@@ -57,6 +57,10 @@ Evaluated on `lm-evaluation-harness` (zero-shot, identical harness and bf16 prec
 
 All models and baselines below were evaluated locally on the **same GPU (RTX 4060, bf16)** using the **exact same `lm-evaluation-harness` (v0.4.13)** evaluation script (`benchmarks/eval_lmeval.py`). Zero-shot accuracy (`acc_norm` for HellaSwag, PIQA, ARC-Easy, ARC-Challenge; `acc` for WinoGrande and LAMBADA-OpenAI).
 
+<p align="center">
+  <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Performance Scorecard" width="100%" />
+</p>
+
 | Model | Params | Tokens | HellaSwag | PIQA | ARC-E | ARC-C | WinoGrande | **Avg (5-Task)** | LAMBADA acc | WikiText-2 BPB ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **myT-LLM-390M-v1** | 392M | 10.3B | **32.4** | 63.5 | **41.2** | **25.9** | **53.6** | **43.3** | 30.5 | 1.076 |
