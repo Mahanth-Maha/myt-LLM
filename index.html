@@ -47,47 +47,91 @@
         }
 
         header {
-            background: #9fecff;
-            padding: 55px 0 48px;
+            position: relative;
+            overflow: hidden;
+            background: #0a1428;
+            padding: 66px 0 58px;
             text-align: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 6px 20px rgba(1, 11, 30, 0.28);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            inset: -18px;
+            background: url('./assets/images/myt_llm_banner.jpg') center center / cover no-repeat;
+            filter: blur(8px) brightness(0.48) saturate(1.18);
+            z-index: 0;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(10, 20, 44, 0.38) 0%, rgba(10, 20, 44, 0.66) 100%);
+            z-index: 1;
+        }
+
+        header .container {
+            position: relative;
+            z-index: 2;
         }
 
         h1 {
-            font-size: 2.3em;
-            color: #1b0000;
-            margin-bottom: 16px;
-            font-weight: 700;
+            font-size: 2.55em;
+            color: #ffffff;
+            margin-bottom: 14px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-shadow: 0 3px 18px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.85);
         }
 
         .subtitle {
-            font-size: 1.2em;
-            color: #010b1e;
-            margin-bottom: 22px;
+            font-size: 1.22em;
+            color: #e6f6ff;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
         }
 
         .author {
-            font-size: 1.1em;
-            color: #1a4b8a;
-            margin-bottom: 8px;
+            font-size: 1.12em;
+            color: #9fecff;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
         }
 
         .affiliation {
-            color: #1e5194;
-            font-size: 0.95em;
+            color: #e2e8f0;
+            font-size: 0.96em;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
         }
 
         .banner-wrap {
-            margin: 26px auto 0;
-            max-width: 960px;
+            margin: 34px auto 6px;
+            max-width: 100%;
         }
 
         .banner-wrap img {
             width: 100%;
             height: auto;
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(1, 11, 30, 0.25);
+            box-shadow: 0 8px 24px rgba(1, 11, 30, 0.22);
             display: block;
+        }
+
+        .scorecard-img {
+            width: 100%;
+            max-width: 960px;
+            height: auto;
+            margin: 24px auto 14px;
+            border-radius: 12px;
+            display: block;
+        }
+
+        .icon-inline {
+            display: inline-block;
+            vertical-align: -0.18em;
+            flex-shrink: 0;
         }
 
         .buttons {
@@ -337,19 +381,38 @@
             color: #1a4b8a;
         }
 
+        .bibtex-wrap {
+            position: relative;
+            margin-top: 12px;
+        }
+
+        .bibtex-wrap pre.code-sample {
+            margin-top: 0;
+            padding-right: 132px;
+        }
+
         .copy-btn {
-            float: right;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             background: #28407a;
             color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 5px 12px;
+            border: 1px solid rgba(159, 236, 255, 0.35);
+            border-radius: 7px;
+            padding: 6px 12px;
             font-size: 0.8em;
+            font-weight: 600;
             cursor: pointer;
+            z-index: 2;
+            transition: background 0.2s, transform 0.15s;
         }
 
         .copy-btn:hover {
-            background: #1a4b8a;
+            background: #d45d0e;
+            border-color: rgba(255, 255, 255, 0.35);
         }
 
         footer {
@@ -386,14 +449,22 @@
                     <i class="fab fa-github"></i> View on GitHub
                 </a>
                 <a href="https://huggingface.co/collections/myalla/myt-llm-6b1cd9826175265f252ca3e7" class="btn" target="_blank">
-                    <i class="fas fa-cubes"></i> Hugging Face Models
+                    <svg class="icon-inline" width="20" height="20" viewBox="0 0 95 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path fill="#FFD21E" d="M47.2 76.6c20.5 0 37.1-16.2 37.1-36.2S67.7 4.2 47.2 4.2 10.1 20.4 10.1 40.4s16.6 36.2 37.1 36.2Z"/>
+                        <path fill="#FF9D0B" d="M47.2 4.2c-1.8 0-3.5.1-5.2.4 17.9 2.5 31.8 17.5 31.8 35.8S59.9 73.7 42 76.2c1.7.3 3.4.4 5.2.4 20.5 0 37.1-16.2 37.1-36.2S67.7 4.2 47.2 4.2Z"/>
+                        <path fill="#3A3B45" d="M35.5 31.6c0 2.5-2 4.6-4.5 4.6s-4.5-2.1-4.5-4.6c0-2.5 2-4.6 4.5-4.6s4.5 2.1 4.5 4.6Zm32.4 0c0 2.5-2 4.6-4.5 4.6s-4.5-2.1-4.5-4.6c0-2.5 2-4.6 4.5-4.6s4.5 2.1 4.5 4.6Z"/>
+                        <path fill="#FF323D" d="M47.2 58.6c7.6 0 13.7-4.8 13.7-11.2 0-1.4-1.2-2.2-2.6-1.8-3.4 1-7.2 1.6-11.1 1.6s-7.7-.6-11.1-1.6c-1.4-.4-2.6.4-2.6 1.8 0 6.4 6.1 11.2 13.7 11.2Z"/>
+                        <path fill="#FFD21E" stroke="#3A3B45" stroke-width="3.2" stroke-linejoin="round" d="M19.8 54.4c-3.9-2.8-8.8-1.4-10.2 2.4-1.2 3.3.2 7.2 3.4 9.1l9.2 5.4c3.3 1.9 7.6 1.5 10.4-1.1 2.7-2.5 2.8-6.7.1-9.2l-5.7-5.3c-1.8-1.7-4.6-2.1-7.2-1.3Zm54.8 0c3.9-2.8 8.8-1.4 10.2 2.4 1.2 3.3-.2 7.2-3.4 9.1l-9.2 5.4c-3.3 1.9-7.6 1.5-10.4-1.1-2.7-2.5-2.8-6.7-.1-9.2l5.7-5.3c1.8-1.7 4.6-2.1 7.2-1.3Z"/>
+                    </svg>
+                    Hugging Face Models
                 </a>
                 <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="btn btn-secondary" target="_blank">
                     See miniGPT Precursor
+                    <svg class="icon-inline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="7" y1="17" x2="17" y2="7"></line>
+                        <polyline points="8 7 17 7 17 16"></polyline>
+                    </svg>
                 </a>
-            </div>
-            <div class="banner-wrap">
-                <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner">
             </div>
         </div>
     </header>
@@ -402,7 +473,7 @@
         <section id="overview">
             <h2>Objective &amp; Overview</h2>
             <div class="abstract">
-                <strong>myT-LLM</strong> (pronounced <em>mighty-LLM</em>) is a full-stack, from-scratch family of Generative Pre-trained Transformer (GPT) models built, ablated, pre-trained, and benchmarked in PyTorch. Continuing from <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="my-link">miniGPT</a>, it integrates modern architectural primitives—<strong>Pre-RMSNorm, Grouped-Query Attention (GQA), RoPE, Fused SwiGLU, and SDPA FlashAttention + <code>torch.compile</code></strong>—across 55 controlled ablation runs and 35+ pre-training runs (~450 AMD MI300X GPU-hours, 35M to 1.0B parameters). Evaluated head-to-head on an identical local <code>lm-evaluation-harness</code> setup, our <strong>392M models (10.3B tokens)</strong> surpass <strong>Cerebras-GPT-590M (11.8B tokens)</strong> and token-matched <strong>Pythia-410M @ 10.5B tokens</strong> across all five reasoning benchmarks while matching <strong>OPT-350M (180B tokens)</strong> using <strong>17&times; fewer tokens</strong>.
+                <strong>myT-LLM</strong> (pronounced <em>mighty-LLM</em>) is a full-stack, from-scratch family of Generative Pre-trained Transformer (GPT) models built, ablated, pre-trained, and benchmarked in PyTorch. Continuing from <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="my-link" target="_blank">miniGPT <svg class="icon-inline" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg></a>, it integrates modern architectural primitives—<strong>Pre-RMSNorm, Grouped-Query Attention (GQA), RoPE, Fused SwiGLU, and SDPA FlashAttention + <code>torch.compile</code></strong>—across 55 controlled ablation runs and 35+ pre-training runs (~450 AMD MI300X GPU-hours, 35M to 1.0B parameters). Evaluated head-to-head on an identical local <code>lm-evaluation-harness</code> setup, our <strong>392M models (10.3B tokens)</strong> surpass <strong>Cerebras-GPT-590M (11.8B tokens)</strong> and token-matched <strong>Pythia-410M @ 10.5B tokens</strong> across all five reasoning benchmarks while matching <strong>OPT-350M (180B tokens)</strong> using <strong>17&times; fewer tokens</strong>.
             </div>
             <div class="highlights">
                 <div class="highlight-card">
@@ -426,157 +497,19 @@
                     <p>55 architecture ablations (~175 GPU-hrs) + 35+ multi-scale pre-training runs (~275 GPU-hrs) from 35M to 1.0B.</p>
                 </div>
             </div>
+            <div class="banner-wrap">
+                <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner">
+            </div>
         </section>
 
         <section id="benchmarks">
             <h2>Zero-Shot Benchmark Comparison</h2>
-            <p>All models and open-source baselines were evaluated locally on the same GPU (RTX 4060, bf16 weights, fp32 log-softmax) using <code>lm-evaluation-harness</code> (v0.4.13) via <code>benchmarks/eval_lmeval.py</code>. Metrics report <code>acc_norm</code> (%) for HellaSwag, PIQA, ARC-E, ARC-C; <code>acc</code> (%) for WinoGrande and LAMBADA; and tokenizer-independent <code>BPB</code> (lower is better) for WikiText-2.</p>
+            <p>All models and open-source baselines were evaluated locally on the same GPU (RTX 4060, bf16 weights, fp32 log-softmax) using <code>lm-evaluation-harness</code> (v0.4.13) via <code>benchmarks/eval_lmeval.py</code>. Metrics report <code>acc_norm</code> (%) for HellaSwag, PIQA, ARC-E, ARC-C; <code>acc</code> (%) for WinoGrande and LAMBADA; and tokenizer-independent <code>BPB</code> (lower is better) for WikiText-2 and unseen WikiText-103.</p>
 
-            <div class="figure-box" style="margin-bottom: 22px;">
-                <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Unified Performance Scorecard" style="border-radius: 10px;">
-                <div class="figure-cap"><strong>Performance Scorecard:</strong> Head-to-head zero-shot reasoning and language modeling comparison of <code>myT-LLM-390M</code> (v1 &amp; v2) against peer open-source baselines on the identical local harness. Best result per row in bold.</div>
-            </div>
+            <img class="scorecard-img" src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Unified Performance Scorecard">
 
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Model</th>
-                            <th>Params</th>
-                            <th>Tokens</th>
-                            <th>HellaSwag</th>
-                            <th>PIQA</th>
-                            <th>ARC-E</th>
-                            <th>ARC-C</th>
-                            <th>WinoG</th>
-                            <th>Avg5</th>
-                            <th>LAMBADA</th>
-                            <th>WT-2 BPB &darr;</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="myt-row">
-                            <td>myT-LLM-390M-v1 <span class="badge-tag">Best Avg5</span></td>
-                            <td>392M</td>
-                            <td>10.3B</td>
-                            <td class="win">32.4</td>
-                            <td>63.5</td>
-                            <td class="win">41.2</td>
-                            <td class="win">25.9</td>
-                            <td class="win">53.6</td>
-                            <td class="win">43.3</td>
-                            <td>30.5</td>
-                            <td>1.076</td>
-                        </tr>
-                        <tr class="myt-row">
-                            <td>myT-LLM-390M-v2 <span class="badge-tag">Flagship</span></td>
-                            <td>392M</td>
-                            <td>10.3B</td>
-                            <td class="win">32.4</td>
-                            <td class="win">64.3</td>
-                            <td>41.1</td>
-                            <td>25.6</td>
-                            <td>51.7</td>
-                            <td class="win">43.0</td>
-                            <td>29.3</td>
-                            <td>1.000</td>
-                        </tr>
-                        <tr class="myt-row-sub">
-                            <td>myT-LLM-390M-v3-web</td>
-                            <td>392M</td>
-                            <td>10.3B</td>
-                            <td>29.3</td>
-                            <td>63.7</td>
-                            <td>38.4</td>
-                            <td>22.1</td>
-                            <td>50.9</td>
-                            <td>40.9</td>
-                            <td>28.9</td>
-                            <td>1.034</td>
-                        </tr>
-                        <tr>
-                            <td>Cerebras-GPT-590M</td>
-                            <td>590M</td>
-                            <td>11.8B</td>
-                            <td>32.3</td>
-                            <td>63.2</td>
-                            <td>41.1</td>
-                            <td>23.5</td>
-                            <td>49.9</td>
-                            <td>42.0</td>
-                            <td>36.2</td>
-                            <td>0.901</td>
-                        </tr>
-                        <tr>
-                            <td>GPT-2</td>
-                            <td>124M</td>
-                            <td>~40GB</td>
-                            <td>31.2</td>
-                            <td>62.2</td>
-                            <td>39.9</td>
-                            <td>22.5</td>
-                            <td>52.0</td>
-                            <td>41.6</td>
-                            <td>30.7</td>
-                            <td>0.980</td>
-                        </tr>
-                        <tr>
-                            <td>Pythia-410M (<code>step5000</code>)</td>
-                            <td>405M</td>
-                            <td>10.5B</td>
-                            <td>29.7</td>
-                            <td>60.6</td>
-                            <td>39.3</td>
-                            <td>22.9</td>
-                            <td>49.6</td>
-                            <td>40.4</td>
-                            <td>30.8</td>
-                            <td>0.967</td>
-                        </tr>
-                        <tr>
-                            <td>Cerebras-GPT-256M</td>
-                            <td>256M</td>
-                            <td>5.1B</td>
-                            <td>28.6</td>
-                            <td>61.5</td>
-                            <td>37.5</td>
-                            <td>21.8</td>
-                            <td>50.7</td>
-                            <td>40.0</td>
-                            <td>29.2</td>
-                            <td>0.973</td>
-                        </tr>
-                        <tr>
-                            <td>Pythia-160M</td>
-                            <td>162M</td>
-                            <td>300B</td>
-                            <td>30.3</td>
-                            <td>59.8</td>
-                            <td>36.6</td>
-                            <td>22.2</td>
-                            <td>51.0</td>
-                            <td>40.0</td>
-                            <td>12.0</td>
-                            <td>1.104</td>
-                        </tr>
-                        <tr>
-                            <td>OPT-350M <em>(180B ref.)</em></td>
-                            <td>331M</td>
-                            <td>180B</td>
-                            <td>36.7</td>
-                            <td>64.1</td>
-                            <td>40.3</td>
-                            <td>23.7</td>
-                            <td>52.1</td>
-                            <td>43.4</td>
-                            <td>46.7</td>
-                            <td>0.873</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <p style="font-size: 0.92em; color: #4a5568;">
-                Full extended comparison (20 models including GPT-2 Medium, Cerebras-GPT-1.3B, Pythia-410M/1B 300B, SmolLM2-360M, and held-out BPB) is in the
+            <p style="font-size: 0.92em; color: #4a5568; text-align: center; margin-bottom: 18px;">
+                Full extended tables across all 20 evaluated models (including <code>myT-LLM-390M-v3-web</code>, OPT-350M, GPT-2 Medium, Cerebras-GPT-1.3B, Pythia-410M/1B 300B, SmolLM2-360M) are in the
                 <a href="./paper/myT_LLM_Technical_Report.pdf" class="my-link" target="_blank">Technical Report (PDF)</a> and
                 <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/BENCHMARKS.md" class="my-link" target="_blank">BENCHMARKS.md</a>.
             </p>
@@ -770,7 +703,7 @@ python benchmarks/generate.py \
             <div class="highlights">
                 <div class="highlight-card">
                     <h3><i class="fas fa-file-pdf" style="color:#d45d0e"></i> Technical Report</h3>
-                    <p>Full 7-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
+                    <p>Full 6-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
                     <a href="./paper/myT_LLM_Technical_Report.pdf" class="my-link" target="_blank">Download PDF &rarr;</a> &nbsp;|&nbsp;
                     <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/paper/myT_LLM_Technical_Report.tex" class="my-link" target="_blank">LaTeX Source</a></p>
                 </div>
@@ -789,14 +722,16 @@ python benchmarks/generate.py \
             </div>
 
             <h3>Citation</h3>
-            <button class="copy-btn" onclick="copyBib()"><i class="fas fa-copy"></i> Copy BibTeX</button>
-            <pre class="code-sample" id="bibtex"><code>@techreport{myalla2025mytllm,
+            <div class="bibtex-wrap">
+                <button class="copy-btn" id="copy-bib-btn" onclick="copyBib()"><i class="fas fa-copy"></i> Copy BibTeX</button>
+                <pre class="code-sample" id="bibtex"><code>@techreport{myalla2025mytllm,
   title       = {myT-LLM: Designing, Ablating, and Pre-Training Decoder-Only Foundation Language Models from Scratch},
   author      = {Mahanth Yalla},
   institution = {Indian Institute of Science (IISc), Bengaluru},
   year        = {2025},
   url         = {https://github.com/Mahanth-Maha/myt-LLM}
 }</code></pre>
+            </div>
         </section>
 
         <section id="motto">
@@ -823,7 +758,13 @@ python benchmarks/generate.py \
     <script>
         function copyBib() {
             const txt = document.getElementById('bibtex').innerText;
-            navigator.clipboard.writeText(txt);
+            const btn = document.getElementById('copy-bib-btn');
+            navigator.clipboard.writeText(txt).then(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-copy"></i> Copy BibTeX';
+                }, 2000);
+            });
         }
     </script>
 </body>
