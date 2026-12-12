@@ -3,349 +3,434 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🐦‍🔥 myT-LLM — From-Scratch Foundation Language Models</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>🐦‍🔥 myT-LLM Project</title>
     <style>
-        :root {
-            --bg: #f4f6fb;
-            --surface: #ffffff;
-            --ink: #0f172a;
-            --muted: #475569;
-            --border: #e2e8f0;
-            --accent: #2563eb;
-            --accent-dark: #1d4ed8;
-            --gold: #f59e0b;
-            --row-hi: #eff6ff;
-            --row-hi2: #f0f9ff;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
-            line-height: 1.65;
-            color: var(--ink);
-            background: var(--bg);
-        }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
 
-        /* Hero */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: rgb(228, 231, 192);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .container2 {
+            max-width: 1200px;
+            margin: 30px auto 0 auto;
+            padding: 0 20px;
+        }
+        .container3 {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            color: #010b1e;
+        }
+        .my-link {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .my-link:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
         header {
-            background: radial-gradient(circle at 20% 20%, #172554 0%, #0b1120 65%, #020617 100%);
-            color: #f8fafc;
-            padding: 48px 20px 56px;
+            background: #9fecff;
+            padding: 55px 0 48px;
             text-align: center;
-            border-bottom: 3px solid #2563eb;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
-        .hero-inner { max-width: 1120px; margin: 0 auto; }
-        .hero-banner {
-            width: 100%;
-            max-width: 960px;
-            border-radius: 16px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            margin-bottom: 28px;
+
+        h1 {
+            font-size: 2.3em;
+            color: #1b0000;
+            margin-bottom: 16px;
+            font-weight: 700;
         }
-        header h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            margin-bottom: 10px;
-        }
+
         .subtitle {
-            font-size: 1.15rem;
-            color: #cbd5e1;
-            max-width: 800px;
-            margin: 0 auto 18px;
+            font-size: 1.2em;
+            color: #010b1e;
+            margin-bottom: 22px;
         }
-        .author-block {
-            font-size: 1rem;
-            color: #93c5fd;
-            margin-bottom: 26px;
+
+        .author {
+            font-size: 1.1em;
+            color: #1a4b8a;
+            margin-bottom: 8px;
         }
-        .author-block a { color: #e0f2fe; font-weight: 600; }
+
+        .affiliation {
+            color: #1e5194;
+            font-size: 0.95em;
+        }
+
+        .banner-wrap {
+            margin: 26px auto 0;
+            max-width: 720px;
+        }
+
+        .banner-wrap img {
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(1, 11, 30, 0.25);
+            display: block;
+        }
+
         .buttons {
+            margin-top: 28px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
+            gap: 14px;
             justify-content: center;
+            flex-wrap: wrap;
         }
+
         .btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 11px 22px;
-            border-radius: 999px;
+            padding: 12px 26px;
+            background: #d45d0e;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
             font-weight: 600;
-            font-size: 0.95rem;
-            color: #fff;
-            background: var(--accent);
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
-            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(212, 93, 14, 0.4);
         }
-        .btn:hover { transform: translateY(-2px); text-decoration: none; background: var(--accent-dark); }
-        .btn-pdf { background: #dc2626; box-shadow: 0 6px 20px rgba(220, 38, 38, 0.35); }
-        .btn-pdf:hover { background: #b91c1c; }
-        .btn-hf { background: #f59e0b; color: #0f172a; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35); }
-        .btn-hf:hover { background: #d97706; color: #0f172a; }
-        .btn-ghost {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            box-shadow: none;
-        }
-        .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
 
-        /* KPI Strip */
-        .kpi-strip {
-            max-width: 1120px;
-            margin: -28px auto 28px;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 93, 14, 0.6);
         }
-        .kpi {
-            background: var(--surface);
-            border-radius: 14px;
-            padding: 20px 22px;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-            border: 1px solid var(--border);
-            text-align: center;
-        }
-        .kpi-val { font-size: 1.9rem; font-weight: 800; color: var(--accent); line-height: 1.15; }
-        .kpi-label { font-size: 0.92rem; font-weight: 600; color: var(--ink); margin-top: 4px; }
-        .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-        /* Main Card */
+        .btn-secondary {
+            background: #28407a;
+            box-shadow: 0 4px 15px rgba(40, 64, 122, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(40, 64, 122, 0.6);
+        }
+
         main {
-            max-width: 1120px;
-            margin: 0 auto 48px;
-            background: var(--surface);
-            border-radius: 18px;
-            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
-            border: 1px solid var(--border);
+            background: white;
+            margin: 40px auto;
+            border-radius: 20px;
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
+
         section {
-            padding: 42px 44px;
-            border-bottom: 1px solid var(--border);
+            padding: 40px 40px;
+            border-bottom: 1px solid #e2e8f0;
         }
-        section:last-child { border-bottom: none; }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
         h2 {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--ink);
-            margin-bottom: 18px;
-            padding-bottom: 10px;
+            font-size: 2em;
+            color: #2d3748;
+            margin-bottom: 24px;
             position: relative;
+            padding-bottom: 14px;
         }
+
         h2::after {
             content: '';
             position: absolute;
-            left: 0;
             bottom: 0;
-            width: 56px;
+            left: 0;
+            width: 60px;
             height: 4px;
+            background: linear-gradient(135deg, #252d51 0%, #282e75 100%);
             border-radius: 2px;
-            background: linear-gradient(90deg, #2563eb, #0ea5e9);
         }
-        h3 { font-size: 1.2rem; color: #1e293b; margin: 24px 0 12px; }
-        p { margin-bottom: 14px; color: #334155; }
+
+        h3 {
+            font-size: 1.35em;
+            color: #4a5568;
+            margin: 26px 0 14px 0;
+        }
 
         .abstract {
-            background: #f8fafc;
-            border-left: 4px solid var(--accent);
-            border-radius: 10px;
-            padding: 22px 26px;
-            font-size: 1.02rem;
-            color: #1e293b;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            padding: 28px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            font-size: 1.04em;
+            line-height: 1.8;
         }
 
-        /* Tables */
-        .table-wrap { overflow-x: auto; margin: 20px 0; }
+        .highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 22px;
+            margin-top: 26px;
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .highlight-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.14);
+        }
+
+        .highlight-card h3 {
+            color: #28407a;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.15em;
+        }
+
+        .kpi-num {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: #d45d0e;
+            margin-bottom: 4px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 22px 0;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.92rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.09);
             border-radius: 10px;
             overflow: hidden;
-            border: 1px solid var(--border);
+            font-size: 0.94em;
         }
-        thead { background: #0f172a; color: #f8fafc; }
-        th, td { padding: 11px 13px; text-align: right; white-space: nowrap; }
-        th:first-child, td:first-child { text-align: left; }
-        tbody tr { border-bottom: 1px solid var(--border); }
-        tbody tr:hover { background: #f8fafc; }
-        tr.myt-row { background: var(--row-hi); font-weight: 600; }
-        tr.myt-row:hover { background: #dbeafe; }
-        tr.myt-row-sub { background: var(--row-hi2); }
-        .win { color: #1d4ed8; font-weight: 800; }
-        .badge-flag {
+
+        thead {
+            background: #505159;
+            color: white;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        th:first-child, td:first-child {
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tr.myt-row {
+            background: #eef6ff;
+            font-weight: 600;
+        }
+
+        tr.myt-row:hover {
+            background: #dceeff;
+        }
+
+        tr.myt-row-sub {
+            background: #f5faff;
+        }
+
+        .win {
+            color: #1a4b8a;
+            font-weight: 800;
+        }
+
+        .badge-tag {
             display: inline-block;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 999px;
-            background: #2563eb;
-            color: #fff;
+            font-size: 0.74em;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #d45d0e;
+            color: white;
             margin-left: 6px;
             vertical-align: middle;
         }
 
-        /* Figures */
         .figure-box {
             margin: 26px 0;
             text-align: center;
-            background: #ffffff;
-            border: 1px solid var(--border);
+            background: #fafbfc;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 16px;
         }
-        .figure-box img { max-width: 100%; height: auto; border-radius: 8px; }
-        .figure-cap { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
 
-        /* Sample Cards */
-        .sample-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 18px;
-            margin-top: 18px;
+        .figure-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
         }
-        .sample-card {
-            background: #0f172a;
-            color: #e2e8f0;
-            border-radius: 12px;
-            padding: 18px 20px;
-            border-left: 4px solid #38bdf8;
-            font-size: 0.92rem;
-        }
-        .sample-tag {
-            font-size: 0.76rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #38bdf8;
-            margin-bottom: 8px;
-        }
-        .sample-prompt { color: #fbbf24; font-weight: 600; }
 
-        /* Cards */
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 18px;
-            margin-top: 18px;
+        .figure-cap {
+            font-size: 0.9em;
+            color: #4a5568;
+            margin-top: 10px;
         }
-        .card {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 12px;
+
+        pre.code-sample {
+            background: #1e1e1e;
+            color: #d4d4d4;
             padding: 20px;
-        }
-        .card h3 { margin-top: 0; font-size: 1.08rem; color: var(--accent-dark); }
-        .card p { font-size: 0.92rem; margin-bottom: 0; }
-
-        /* Code & BibTeX */
-        pre {
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 18px 20px;
             border-radius: 10px;
             overflow-x: auto;
-            font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-            font-size: 0.86rem;
-            line-height: 1.55;
-            margin: 14px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 18px 0;
+            border-left: 4px solid #667eea;
+            white-space: pre;
         }
+
+        .sample-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+            border-left: 4px solid #28407a;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        .sample-tag {
+            font-size: 0.78em;
+            font-weight: 700;
+            color: #d45d0e;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .sample-prompt {
+            font-weight: 700;
+            color: #1a4b8a;
+        }
+
         .copy-btn {
             float: right;
-            background: #1e293b;
-            color: #e2e8f0;
-            border: 1px solid #475569;
+            background: #28407a;
+            color: white;
+            border: none;
             border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 0.78rem;
+            padding: 5px 12px;
+            font-size: 0.8em;
             cursor: pointer;
         }
-        .copy-btn:hover { background: #334155; }
+
+        .copy-btn:hover {
+            background: #1a4b8a;
+        }
 
         footer {
             text-align: center;
-            padding: 24px 20px 48px;
-            color: var(--muted);
-            font-size: 0.9rem;
+            padding: 40px 20px;
+            color: #010b1e;
+            font-size: 0.95em;
         }
 
-        @media (max-width: 720px) {
-            section { padding: 28px 20px; }
-            header h1 { font-size: 1.9rem; }
+        @media (max-width: 768px) {
+            section {
+                padding: 28px 20px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
         }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
     <header>
-        <div class="hero-inner">
-            <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner — Thor's Hammer Emblem" class="hero-banner">
+        <div class="container">
             <h1>🐦‍🔥 myT-LLM</h1>
             <p class="subtitle">From-Scratch Decoder-Only Foundation Language Models (35M – 1.0B Parameters)</p>
-            <p class="author-block">
-                <a href="https://mahanthyalla.in" target="_blank">Mahanth Yalla</a> &nbsp;&middot;&nbsp;
-                M.Tech Artificial Intelligence, Indian Institute of Science (IISc), Bengaluru
-            </p>
+            <p class="author"><strong>Mahanth Yalla</strong></p>
+            <p class="affiliation">M.Tech Artificial Intelligence</p>
+            <p class="affiliation">Indian Institute of Science, Bengaluru</p>
             <div class="buttons">
-                <a href="./paper/myT_LLM_Technical_Report.pdf" class="btn btn-pdf" target="_blank">
+                <a href="./paper/myT_LLM_Technical_Report.pdf" class="btn" target="_blank">
                     <i class="fas fa-file-pdf"></i> Technical Report (PDF)
                 </a>
-                <a href="https://github.com/Mahanth-Maha/myt-LLM" class="btn" target="_blank">
-                    <i class="fab fa-github"></i> GitHub Code
+                <a href="https://github.com/Mahanth-Maha/myt-LLM" class="btn btn-secondary" target="_blank">
+                    <i class="fab fa-github"></i> View on GitHub
                 </a>
-                <a href="https://huggingface.co/myalla" class="btn btn-hf" target="_blank">
+                <a href="https://huggingface.co/collections/myalla/myt-llm-6b1cd9826175265f252ca3e7" class="btn" target="_blank">
                     <i class="fas fa-cubes"></i> Hugging Face Models
                 </a>
-                <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/BENCHMARKS.md" class="btn btn-ghost" target="_blank">
-                    <i class="fas fa-chart-bar"></i> Full Benchmarks
+                <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="btn btn-secondary" target="_blank">
+                    See miniGPT Precursor
                 </a>
-                <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="btn btn-ghost" target="_blank">
-                    <i class="fas fa-seedling"></i> miniGPT Precursor
-                </a>
+            </div>
+            <div class="banner-wrap">
+                <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner">
             </div>
         </div>
     </header>
 
-    <div class="kpi-strip">
-        <div class="kpi">
-            <div class="kpi-val">43.3%</div>
-            <div class="kpi-label">5-Task Zero-Shot Avg</div>
-            <div class="kpi-sub">Beats Cerebras-GPT-590M (42.0%) &amp; Pythia-410M@10.5B (40.4%)</div>
-        </div>
-        <div class="kpi">
-            <div class="kpi-val">1.000</div>
-            <div class="kpi-label">WikiText-2 BPB</div>
-            <div class="kpi-sub">40.7 word ppl &amp; 1.123 unseen WT-103 BPB (myT-LLM-390M-v2)</div>
-        </div>
-        <div class="kpi">
-            <div class="kpi-val">83K tok/s</div>
-            <div class="kpi-label">Single-MI300X Speed</div>
-            <div class="kpi-sub">474K tok/s @ 35M; &minus;35% time via FlashAttn + torch.compile</div>
-        </div>
-        <div class="kpi">
-            <div class="kpi-val">450 hrs</div>
-            <div class="kpi-label">MI300X Compute</div>
-            <div class="kpi-sub">55 architecture ablations &amp; 35+ runs (35M – 1.0B params)</div>
-        </div>
-    </div>
-
-    <main>
+    <main class="container2">
         <section id="overview">
-            <h2>Overview</h2>
+            <h2>Objective &amp; Overview</h2>
             <div class="abstract">
-                <strong>myT-LLM</strong> (pronounced <em>mighty-LLM</em>) is a full-stack, from-scratch family of decoder-only Transformer language models inspired by the Qwen, LLaMA, and Cerebras-GPT lineage. Built in pure PyTorch, it integrates <strong>Pre-RMSNorm</strong>, <strong>Grouped-Query Attention (GQA)</strong>, <strong>Rotary Positional Embeddings (RoPE)</strong>, <strong>Fused SwiGLU</strong>, a 100K-vocabulary BPE tokenizer (<code>cl100k_maha</code>), and <strong>SDPA FlashAttention + <code>torch.compile</code></strong>. Across ~450 AMD MI300X GPU-hours, we executed 55 controlled ablation runs and 35+ pre-training runs scaling from <strong>35M to 1.0B parameters</strong>. Evaluated locally against 12 open-source models on the exact same <code>lm-evaluation-harness</code> setup, our <strong>392M models (10.3B tokens)</strong> surpass <strong>Cerebras-GPT-590M (11.8B tokens)</strong> and token-matched <strong>Pythia-410M @ 10.5B tokens</strong> across all five reasoning benchmarks while matching <strong>OPT-350M (180B tokens)</strong> using <strong>17&times; fewer tokens</strong>.
+                <strong>myT-LLM</strong> (pronounced <em>mighty-LLM</em>) is a full-stack, from-scratch family of Generative Pre-trained Transformer (GPT) models built, ablated, pre-trained, and benchmarked in PyTorch. Continuing from <a href="https://github.com/Mahanth-Maha/mahaMiniGPT" class="my-link">miniGPT</a>, it integrates modern architectural primitives—<strong>Pre-RMSNorm, Grouped-Query Attention (GQA), RoPE, Fused SwiGLU, and SDPA FlashAttention + <code>torch.compile</code></strong>—across 55 controlled ablation runs and 35+ pre-training runs (~450 AMD MI300X GPU-hours, 35M to 1.0B parameters). Evaluated head-to-head on an identical local <code>lm-evaluation-harness</code> setup, our <strong>392M models (10.3B tokens)</strong> surpass <strong>Cerebras-GPT-590M (11.8B tokens)</strong> and token-matched <strong>Pythia-410M @ 10.5B tokens</strong> across all five reasoning benchmarks while matching <strong>OPT-350M (180B tokens)</strong> using <strong>17&times; fewer tokens</strong>.
+            </div>
+            <div class="highlights">
+                <div class="highlight-card">
+                    <div class="kpi-num">43.3%</div>
+                    <h3>5-Task Zero-Shot Avg</h3>
+                    <p><code>myT-LLM-390M-v1</code> beats Cerebras-GPT-590M (42.0%) on 5/5 tasks and Pythia-410M@10.5B (40.4%) by +2.9%.</p>
+                </div>
+                <div class="highlight-card">
+                    <div class="kpi-num">1.000 BPB</div>
+                    <h3>WikiText-2 Fluency</h3>
+                    <p><code>myT-LLM-390M-v2</code> achieves 40.7 word perplexity on WikiText-2 and 1.123 BPB on unseen WikiText-103 test.</p>
+                </div>
+                <div class="highlight-card">
+                    <div class="kpi-num">83K tok/s</div>
+                    <h3>Single-MI300X Speed</h3>
+                    <p>474K tok/s at 35M and 83K tok/s at 392M in bf16; FlashAttention + <code>torch.compile</code> cut training time by 35%.</p>
+                </div>
+                <div class="highlight-card">
+                    <div class="kpi-num">450 hrs</div>
+                    <h3>End-to-End Compute</h3>
+                    <p>55 architecture ablations (~175 GPU-hrs) + 35+ multi-scale pre-training runs (~275 GPU-hrs) from 35M to 1.0B.</p>
+                </div>
             </div>
         </section>
 
         <section id="benchmarks">
-            <h2>Zero-Shot Benchmark Results</h2>
-            <p>
-                All models and baselines were evaluated locally on the <strong>exact same machine (RTX 4060, bf16 weights, fp32 log-softmax)</strong> using <code>lm-evaluation-harness</code> (v0.4.13) via <code>benchmarks/eval_lmeval.py</code>. Metrics report <code>acc_norm</code> (%) on HellaSwag, PIQA, ARC-Easy, ARC-Challenge; <code>acc</code> (%) on WinoGrande and LAMBADA-OpenAI; and tokenizer-independent <code>BPB</code> (lower is better) on WikiText-2.
-            </p>
+            <h2>Zero-Shot Benchmark Comparison</h2>
+            <p>All models and open-source baselines were evaluated locally on the same GPU (RTX 4060, bf16 weights, fp32 log-softmax) using <code>lm-evaluation-harness</code> (v0.4.13) via <code>benchmarks/eval_lmeval.py</code>. Metrics report <code>acc_norm</code> (%) for HellaSwag, PIQA, ARC-E, ARC-C; <code>acc</code> (%) for WinoGrande and LAMBADA; and tokenizer-independent <code>BPB</code> (lower is better) for WikiText-2.</p>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -365,7 +450,7 @@
                     </thead>
                     <tbody>
                         <tr class="myt-row">
-                            <td>myT-LLM-390M-v1 <span class="badge-flag">Best Avg5</span></td>
+                            <td>myT-LLM-390M-v1 <span class="badge-tag">Best Avg5</span></td>
                             <td>392M</td>
                             <td>10.3B</td>
                             <td class="win">32.4</td>
@@ -378,7 +463,7 @@
                             <td>1.076</td>
                         </tr>
                         <tr class="myt-row">
-                            <td>myT-LLM-390M-v2 <span class="badge-flag">Flagship</span></td>
+                            <td>myT-LLM-390M-v2 <span class="badge-tag">Flagship</span></td>
                             <td>392M</td>
                             <td>10.3B</td>
                             <td class="win">32.4</td>
@@ -484,26 +569,26 @@
                     </tbody>
                 </table>
             </div>
-            <p style="font-size: 0.9rem; color: var(--muted);">
-                See the full 20-model extended table (including GPT-2 Medium, Cerebras-GPT-1.3B, Pythia-410M/1B 300B, SmolLM2-360M, and held-out BPB) in the
-                <a href="./paper/myT_LLM_Technical_Report.pdf" target="_blank">Technical Report (PDF)</a> or
-                <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/BENCHMARKS.md" target="_blank">BENCHMARKS.md</a>.
+            <p style="font-size: 0.92em; color: #4a5568;">
+                Full extended comparison (20 models including GPT-2 Medium, Cerebras-GPT-1.3B, Pythia-410M/1B 300B, SmolLM2-360M, and held-out BPB) is in the
+                <a href="./paper/myT_LLM_Technical_Report.pdf" class="my-link" target="_blank">Technical Report (PDF)</a> and
+                <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/BENCHMARKS.md" class="my-link" target="_blank">BENCHMARKS.md</a>.
             </p>
 
             <div class="figure-box">
                 <img src="./assets/images/benchmark_comparison.png" alt="myT-LLM-390M vs Peer Baselines">
-                <div class="figure-cap"><strong>Figure 1:</strong> Zero-shot accuracy of myT-LLM-390M (v1 &amp; v2) compared against peer open-source baselines on the identical local harness.</div>
+                <div class="figure-cap"><strong>Figure 1:</strong> Zero-shot accuracy of myT-LLM-390M (v1 &amp; v2) compared against peer open-source baselines on the identical harness.</div>
             </div>
 
             <div class="figure-box">
-                <img src="./assets/images/milestone_scaling.png" alt="390M Milestone Scaling Curves">
+                <img src="./assets/images/milestone_scaling.png" alt="390M Milestone Scaling">
                 <div class="figure-cap"><strong>Figure 2:</strong> Training progression across 390M milestones (1K–9.5K steps / 1.1B–10.3B tokens) on HellaSwag and unseen WikiText-103 test BPB.</div>
             </div>
         </section>
 
         <section id="models">
             <h2>Model Zoo &amp; Hugging Face Release</h2>
-            <p>All released checkpoints include fixed KV-cache inference code, configuration metadata, and model cards on Hugging Face:</p>
+            <p>All released checkpoints are published on Hugging Face with standalone fixed inference code, configs, and model cards:</p>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -514,18 +599,18 @@
                             <th>Context</th>
                             <th>Tokens</th>
                             <th>MI300X Speed</th>
-                            <th>Weights</th>
+                            <th>Hugging Face</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="myt-row">
-                            <td>myT-LLM-390M-v2 <span class="badge-flag">Flagship</span></td>
+                            <td>myT-LLM-390M-v2 <span class="badge-tag">Flagship</span></td>
                             <td>392.2M</td>
                             <td>24L, d=1024, 16H (4KV)</td>
                             <td>2048</td>
                             <td>10.3B</td>
                             <td>83K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v2" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v2" class="my-link" target="_blank">myalla/myT-LLM-390M-v2</a></td>
                         </tr>
                         <tr class="myt-row">
                             <td>myT-LLM-390M-v1</td>
@@ -534,7 +619,7 @@
                             <td>2048</td>
                             <td>10.3B</td>
                             <td>83K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v1" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v1" class="my-link" target="_blank">myalla/myT-LLM-390M-v1</a></td>
                         </tr>
                         <tr class="myt-row-sub">
                             <td>myT-LLM-390M-v3-web</td>
@@ -543,7 +628,7 @@
                             <td>2048</td>
                             <td>10.3B</td>
                             <td>83K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v3-web" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-390M-v3-web" class="my-link" target="_blank">myalla/myT-LLM-390M-v3-web</a></td>
                         </tr>
                         <tr>
                             <td>myT-LLM-162M-Stories</td>
@@ -552,7 +637,7 @@
                             <td>1024</td>
                             <td>4.2B</td>
                             <td>214K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Stories" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Stories" class="my-link" target="_blank">myalla/myT-LLM-162M-Stories</a></td>
                         </tr>
                         <tr>
                             <td>myT-LLM-162M-Wiki</td>
@@ -561,7 +646,7 @@
                             <td>1024</td>
                             <td>6.2B</td>
                             <td>214K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Wiki" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Wiki" class="my-link" target="_blank">myalla/myT-LLM-162M-Wiki</a></td>
                         </tr>
                         <tr>
                             <td>myT-LLM-162M-Books</td>
@@ -570,7 +655,7 @@
                             <td>1024</td>
                             <td>3.5B</td>
                             <td>214K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Books" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-162M-Books" class="my-link" target="_blank">myalla/myT-LLM-162M-Books</a></td>
                         </tr>
                         <tr>
                             <td>myT-LLM-35M-Tiny</td>
@@ -579,7 +664,7 @@
                             <td>512</td>
                             <td>6.5B</td>
                             <td>474K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-35M-Tiny" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-35M-Tiny" class="my-link" target="_blank">myalla/myT-LLM-35M-Tiny</a></td>
                         </tr>
                         <tr>
                             <td>myT-LLM-1B-Step275 <em>(Early Ckpt)</em></td>
@@ -588,7 +673,7 @@
                             <td>1536</td>
                             <td>0.59B</td>
                             <td>14.2K tok/s</td>
-                            <td><a href="https://huggingface.co/myalla/myT-LLM-1B-Step275" target="_blank">HF Hub &rarr;</a></td>
+                            <td><a href="https://huggingface.co/myalla/myT-LLM-1B-Step275" class="my-link" target="_blank">myalla/myT-LLM-1B-Step275</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -596,52 +681,77 @@
         </section>
 
         <section id="architecture">
-            <h2>Architecture &amp; Controlled Ablations</h2>
-            <p>Every architectural component was validated through 55 controlled ablation runs (~175 GPU-hours) prior to scaling up:</p>
-            <div class="cards">
-                <div class="card">
-                    <h3>Pre-RMSNorm</h3>
-                    <p>Validated over LayerNorm in both attention &amp; FFN blocks, reducing ablation validation loss from <strong>3.130 &rarr; 2.945</strong>.</p>
-                </div>
-                <div class="card">
-                    <h3>GQA + RoPE</h3>
-                    <p>Grouped-Query Attention (16Q / 4KV at 392M) with Rotary Positional Embeddings and NTK-aware scaling support.</p>
-                </div>
-                <div class="card">
-                    <h3>Fused SwiGLU</h3>
-                    <p>Single fused projection into gated SiLU nonlinearity (<strong>2.975</strong> vs. GELU 3.053), eliminating bias terms.</p>
-                </div>
-                <div class="card">
-                    <h3>FlashAttn + Compile</h3>
-                    <p>PyTorch SDPA FlashAttention + <code>torch.compile</code> cut wall-clock training time by <strong>35%</strong> (45.5m &rarr; 29.4m) in bf16.</p>
-                </div>
+            <h2>Architecture Highlights &amp; Ablations</h2>
+            <p>The model architecture is a modern, pre-normalized decoder-only Transformer inspired by the Qwen and LLaMA lineage, validated via 55 controlled ablation runs:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th style="text-align:left">Choice / Implementation</th>
+                            <th style="text-align:left">Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Model Type</strong></td>
+                            <td style="text-align:left">Decoder-only Transformer</td>
+                            <td style="text-align:left">Qwen / LLaMA lineage</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normalization</strong></td>
+                            <td style="text-align:left">Pre-RMSNorm (val loss 3.130 &rarr; 2.945)</td>
+                            <td style="text-align:left">Zhang &amp; Sennrich, 2019</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Attention</strong></td>
+                            <td style="text-align:left">Grouped-Query Attention (GQA) + RoPE + SDPA FlashAttention</td>
+                            <td style="text-align:left">Ainslie et al., 2023; Dao et al., 2022</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Activation</strong></td>
+                            <td style="text-align:left">Fused SwiGLU (val loss 2.975 vs. GELU 3.053)</td>
+                            <td style="text-align:left">Shazeer, 2020</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Optimizer &amp; Schedule</strong></td>
+                            <td style="text-align:left">Fused AdamW + Cosine Decay with Warmup + EMA (0.995)</td>
+                            <td style="text-align:left">Hoffmann et al., 2022</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tokenizer</strong></td>
+                            <td style="text-align:left"><code>cl100k_maha</code> BPE (100,352 vocab)</td>
+                            <td style="text-align:left">OpenAI tiktoken</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
             <div class="figure-box">
                 <img src="./assets/images/ablations.png" alt="Architecture Ablation Studies">
-                <div class="figure-cap"><strong>Figure 3:</strong> Controlled ablation studies across normalization placement, activation functions, and attention kernel compilation.</div>
+                <div class="figure-cap"><strong>Figure 3:</strong> Controlled ablation studies across norm placement, activations, and FlashAttention + <code>torch.compile</code> (&minus;35% wall-clock time).</div>
             </div>
         </section>
 
         <section id="samples">
-            <h2>Qualitative Showcase &amp; Quickstart</h2>
-            <p>Unedited zero-shot completions from the 392M base checkpoints (<code>T=0.72, top_p=0.92, top_k=50, rep_penalty=1.18</code>):</p>
-            <div class="sample-grid">
+            <h2>Qualitative Samples &amp; Quickstart</h2>
+            <p>Unedited zero-shot completions from the 392M base models (<code>T=0.72, top_p=0.92, top_k=50, rep_penalty=1.18</code>):</p>
+            <div class="highlights">
                 <div class="sample-card">
                     <div class="sample-tag">myT-LLM-390M-v2 &middot; Technical</div>
-                    <span class="sample-prompt">In machine learning, a neural network is</span> responsible for processing input from various sources such as visualizations, audio, and video. At its core, a neural network comprises three main components: an input layer, which contains the decision variable (often denoted by "u"), and a corresponding output layer that receives inputs from other layers within the system.
+                    <p><span class="sample-prompt">In machine learning, a neural network is</span> responsible for processing input from various sources such as visualizations, audio, and video. At its core, a neural network comprises three main components: an input layer, which contains the decision variable (often denoted by "u"), and a corresponding output layer that receives inputs from other layers within the system.</p>
                 </div>
                 <div class="sample-card">
                     <div class="sample-tag">myT-LLM-390M-v2 &middot; Science</div>
-                    <span class="sample-prompt">Photosynthesis is the biological process by which</span> plants convert sunlight into water and nutrients, thus supporting overall growth and development. This process can be described mathematically using three key parameters: (1) temperature, (2) light intensity, and (3) water availability.
+                    <p><span class="sample-prompt">Photosynthesis is the biological process by which</span> plants convert sunlight into water and nutrients, thus supporting overall growth and development. This process can be described mathematically using three key parameters: (1) temperature, (2) light intensity, and (3) water availability.</p>
                 </div>
                 <div class="sample-card">
                     <div class="sample-tag">myT-LLM-390M-v3-web &middot; World</div>
-                    <span class="sample-prompt">The capital of France is</span> the city of Paris, which has a population of 1.5 million people. In addition to its historical and cultural significance, it also offers an excellent opportunity for tourists who want to explore the region's rich history.
+                    <p><span class="sample-prompt">The capital of France is</span> the city of Paris, which has a population of 1.5 million people. In addition to its historical and cultural significance, it also offers an excellent opportunity for tourists who want to explore the region's rich history.</p>
                 </div>
             </div>
 
-            <h3>Run Locally</h3>
-            <pre><code>git clone https://github.com/Mahanth-Maha/myt-LLM.git
+            <h3>Run Inference Locally</h3>
+            <pre class="code-sample"><code>git clone https://github.com/Mahanth-Maha/myt-LLM.git
 cd myt-LLM
 python benchmarks/generate.py \
   --checkpoint /path/to/myT-LLM-390M-v2 \
@@ -649,49 +759,59 @@ python benchmarks/generate.py \
   --max-tokens 100 --temperature 0.72 --top-p 0.92 --repetition-penalty 1.18</code></pre>
         </section>
 
-        <section id="docs">
-            <h2>Technical Report &amp; Resources</h2>
-            <div class="cards">
-                <div class="card">
-                    <h3><i class="fas fa-file-pdf" style="color:#dc2626"></i> Technical Report (PDF)</h3>
-                    <p>Full 7-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
-                    <a href="./paper/myT_LLM_Technical_Report.pdf" target="_blank"><strong>Download PDF &rarr;</strong></a> &nbsp;|&nbsp;
-                    <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/paper/myT_LLM_Technical_Report.tex" target="_blank">LaTeX Source</a></p>
+        <section id="resources">
+            <h2>Technical Report, Structure &amp; Roadmap</h2>
+            <div class="highlights">
+                <div class="highlight-card">
+                    <h3><i class="fas fa-file-pdf" style="color:#d45d0e"></i> Technical Report</h3>
+                    <p>Full 6-page LaTeX white paper detailing architecture ablations, MI300X training stack, scaling curves, and all 12 baseline comparisons.<br><br>
+                    <a href="./paper/myT_LLM_Technical_Report.pdf" class="my-link" target="_blank">Download PDF &rarr;</a> &nbsp;|&nbsp;
+                    <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/paper/myT_LLM_Technical_Report.tex" class="my-link" target="_blank">LaTeX Source</a></p>
                 </div>
-                <div class="card">
-                    <h3><i class="fas fa-video" style="color:#2563eb"></i> Project Walkthrough &amp; Demos</h3>
-                    <p>Explore live evaluation scripts, generation samples, and project updates on GitHub and the portfolio showcase.<br><br>
-                    <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/samples.txt" target="_blank"><strong>View Samples &rarr;</strong></a> &nbsp;|&nbsp;
-                    <a href="https://mahanthyalla.in/projects" target="_blank">Portfolio &amp; Media</a></p>
+                <div class="highlight-card">
+                    <h3><i class="fas fa-video" style="color:#28407a"></i> Demos &amp; Benchmarks</h3>
+                    <p>Reproducible evaluation scripts, JSON metrics, and qualitative generation logs.<br><br>
+                    <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/samples.txt" class="my-link" target="_blank">View Samples &rarr;</a> &nbsp;|&nbsp;
+                    <a href="https://github.com/Mahanth-Maha/myt-LLM/blob/main/benchmarks/results/BENCHMARKS.md" class="my-link" target="_blank">Full Results</a></p>
                 </div>
-                <div class="card">
-                    <h3><i class="fas fa-road" style="color:#16a34a"></i> Next Steps / Roadmap</h3>
+                <div class="highlight-card">
+                    <h3><i class="fas fa-road" style="color:#1a4b8a"></i> Future Plans</h3>
                     <p><strong>1.</strong> Instruction post-training (<code>myT-LLM-390M-Instruct</code> via SFT + DPO).<br>
-                    <strong>2.</strong> Full Chinchilla-optimal 1B scaling (20B+ tokens).<br>
-                    <strong>3.</strong> NTK-RoPE context extension to 8K.</p>
+                    <strong>2.</strong> Full 1B scaling to 20B+ tokens.<br>
+                    <strong>3.</strong> NTK-RoPE 8K context extension.</p>
                 </div>
             </div>
-        </section>
 
-        <section id="citation">
-            <h2>Citation</h2>
+            <h3>Citation</h3>
             <button class="copy-btn" onclick="copyBib()"><i class="fas fa-copy"></i> Copy BibTeX</button>
-            <pre id="bibtex"><code>@techreport{yalla2025mytllm,
+            <pre class="code-sample" id="bibtex"><code>@techreport{yalla2025mytllm,
   title       = {myT-LLM: Designing, Ablating, and Pre-Training Decoder-Only Foundation Language Models from Scratch},
   author      = {Mahanth Yalla},
   institution = {Indian Institute of Science (IISc), Bengaluru},
   year        = {2025},
   url         = {https://github.com/Mahanth-Maha/myt-LLM}
 }</code></pre>
-            <div style="text-align: center; margin-top: 28px;">
-                <a href="https://mahanthyalla.in/projects" class="btn" target="_blank">See All Projects &rarr;</a>
+        </section>
+
+        <section id="motto">
+            <h2>Motto</h2>
+            <div style="padding: 25px; background: linear-gradient(135deg, #d2e3fc 0%, #e9ecef 100%); border-radius: 15px; border-left: 5px solid #28407a; margin-top: 20px; text-align: center;">
+                <p style="font-size: 1.5em; font-style: italic; color: #043b99; line-height: 1.5;">
+                    Don't just use Transformers — understand them.
+                </p>
             </div>
+        </section>
+
+        <section id="more-projects" style="text-align: center; margin: 20px 0;">
+            <a href="https://mahanthyalla.in/projects" class="btn">See All Projects of Mine &rarr;</a>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2025 Mahanth Yalla &nbsp;|&nbsp; <a href="https://mahanthyalla.in" target="_blank">mahanthyalla.in</a> &nbsp;|&nbsp; <a href="https://github.com/Mahanth-Maha/myt-LLM" target="_blank">GitHub</a> &nbsp;|&nbsp; <a href="https://huggingface.co/myalla" target="_blank">Hugging Face</a></p>
-        <p style="margin-top: 6px;">M.Tech Artificial Intelligence &middot; Indian Institute of Science, Bengaluru</p>
+        <div class="container3">
+            <p>&copy; 2025 Mahanth Yalla | <a class="my-link" href="https://mahanthyalla.in">mahanthyalla.in</a> | <a class="my-link" href="https://github.com/Mahanth-Maha/myt-LLM">GitHub</a> | <a class="my-link" href="https://huggingface.co/myalla">Hugging Face</a></p>
+            <p style="margin-top: 10px;">M.Tech Artificial Intelligence | Indian Institute of Science, Bengaluru</p>
+        </div>
     </footer>
 
     <script>
