@@ -61,7 +61,7 @@ All models and baselines below were evaluated locally on the **same GPU (RTX 406
   <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Performance Scorecard" width="84%" />
 </p>
 
-> Full copyable Markdown tables across all 20 evaluated models (including `myT-LLM-390M-v3-web`, `OPT-350M`, `GPT-2 Medium`, `Cerebras-GPT-1.3B`, `Pythia-410M/1B` 300B, `SmolLM2-360M`, and milestone scaling tables) are in [`benchmarks/results/BENCHMARKS.md`](./benchmarks/results/BENCHMARKS.md) and the [Technical Report (PDF)](./paper/myT_LLM_Technical_Report.pdf).
+> Detailed per-checkpoint metrics, milestone curves, and ablation logs are available in [`benchmarks/results/BENCHMARKS.md`](./benchmarks/results/BENCHMARKS.md) and the [Technical Report (PDF)](./paper/myT_LLM_Technical_Report.pdf).
 
 <p align="center">
   <img src="./assets/images/benchmark_comparison.png" alt="myT-LLM-390M vs Peer Baselines" width="96%" />
