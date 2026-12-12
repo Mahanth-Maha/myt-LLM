@@ -58,22 +58,10 @@ Evaluated on `lm-evaluation-harness` (zero-shot, identical harness and bf16 prec
 All models and baselines below were evaluated locally on the **same GPU (RTX 4060, bf16)** using the **exact same `lm-evaluation-harness` (v0.4.13)** evaluation script (`benchmarks/eval_lmeval.py`). Zero-shot accuracy (`acc_norm` for HellaSwag, PIQA, ARC-Easy, ARC-Challenge; `acc` for WinoGrande and LAMBADA-OpenAI).
 
 <p align="center">
-  <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Performance Scorecard" width="100%" />
+  <img src="./assets/images/benchmark_scorecard.png" alt="myT-LLM-390M Performance Scorecard" width="84%" />
 </p>
 
-| Model | Params | Tokens | HellaSwag | PIQA | ARC-E | ARC-C | WinoGrande | **Avg (5-Task)** | LAMBADA acc | WikiText-2 BPB ↓ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **myT-LLM-390M-v1** | 392M | 10.3B | **32.4** | 63.5 | **41.2** | **25.9** | **53.6** | **43.3** | 30.5 | 1.076 |
-| **myT-LLM-390M-v2** | 392M | 10.3B | **32.4** | **64.3** | 41.1 | 25.6 | 51.7 | **43.0** | 29.3 | 1.000 |
-| **myT-LLM-390M-v3-web** | 392M | 10.3B | 29.3 | 63.7 | 38.4 | 22.1 | 50.9 | **40.9** | 28.9 | 1.034 |
-| Cerebras-GPT-590M | 590M | 11.8B | 32.3 | 63.2 | 41.1 | 23.5 | 49.9 | 42.0 | **36.2** | **0.901** |
-| GPT-2 | 124M | ~40GB | 31.2 | 62.2 | 39.9 | 22.5 | 52.0 | 41.6 | 30.7 | 0.980 |
-| Pythia-410M (`step5000`) | 405M | 10.5B | 29.7 | 60.6 | 39.3 | 22.9 | 49.6 | 40.4 | 30.8 | 0.967 |
-| Cerebras-GPT-256M | 256M | 5.1B | 28.6 | 61.5 | 37.5 | 21.8 | 50.7 | 40.0 | 29.2 | 0.973 |
-| Pythia-160M | 162M | 300B | 30.3 | 59.8 | 36.6 | 22.2 | 51.0 | 40.0 | 12.0 | 1.104 |
-| OPT-350M | 331M | 180B | 36.7 | 64.1 | 40.3 | 23.7 | 52.1 | 43.4 | 46.7 | 0.873 |
-
-> Full extended comparison (including GPT-2 Medium, Cerebras-GPT-1.3B, Pythia-410M/1B 300B, SmolLM2-360M, 2M-token held-out BPB, and milestone tables) is available in [`benchmarks/results/BENCHMARKS.md`](./benchmarks/results/BENCHMARKS.md) and the [Technical Report (PDF)](./paper/myT_LLM_Technical_Report.pdf).
+> Full copyable Markdown tables across all 20 evaluated models (including `myT-LLM-390M-v3-web`, `OPT-350M`, `GPT-2 Medium`, `Cerebras-GPT-1.3B`, `Pythia-410M/1B` 300B, `SmolLM2-360M`, and milestone scaling tables) are in [`benchmarks/results/BENCHMARKS.md`](./benchmarks/results/BENCHMARKS.md) and the [Technical Report (PDF)](./paper/myT_LLM_Technical_Report.pdf).
 
 <p align="center">
   <img src="./assets/images/benchmark_comparison.png" alt="myT-LLM-390M vs Peer Baselines" width="96%" />

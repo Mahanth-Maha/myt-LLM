@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 
-\usepackage[margin=0.78in,top=0.8in,bottom=0.8in]{geometry}
+\usepackage[margin=0.72in,top=0.68in,bottom=0.68in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -213,45 +213,52 @@ No baseline numbers were copied from external papers. Every myT-LLM checkpoint (
 
 \subsection{Peer-Matched Zero-Shot Comparison}
 
-Figure~\ref{fig:scorecard}, Table~\ref{tab:peer}, and Figure~\ref{fig:bench} compare our 392M models against scale- and compute-matched open-source peers, including \textbf{Cerebras-GPT-256M/590M}~\cite{dey2023cerebras}, \textbf{GPT-2}~\cite{radford2019gpt2}, \textbf{Pythia-160M}, token-matched \textbf{Pythia-410M @ step 5000 (10.5B tokens)}~\cite{biderman2023pythia}, and \textbf{OPT-350M}~\cite{zhang2022opt}.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.98\textwidth]{../assets/images/benchmark_scorecard.png}
-  \caption{Unified performance scorecard of \texttt{myT-LLM-390M} (v1 and v2, 10.3B tokens) against peer open-source baselines across all zero-shot reasoning and language modeling benchmarks (identical local RTX~4060 harness, bf16). Bold indicates the best score in each row.}
-  \label{fig:scorecard}
-\end{figure}
+Table~\ref{tab:peer} and Figure~\ref{fig:bench} present our unified vertical scorecard comparing \texttt{myT-LLM-390M-v1} and \texttt{myT-LLM-390M-v2} against scale- and compute-matched open-source peers---\textbf{Cerebras-GPT-590M}~\cite{dey2023cerebras}, \textbf{GPT-2}~\cite{radford2019gpt2}, token-matched \textbf{Pythia-410M @ step 5000 (10.5B tokens)}~\cite{biderman2023pythia}, and \textbf{Cerebras-GPT-256M}---alongside the 180B-token \textbf{OPT-350M} reference~\cite{zhang2022opt}.
 
 \begin{table}[H]
 \centering
-\caption{Zero-shot evaluation against peer open-source baselines (identical local harness, 0-shot, bf16). Bold marks the best score among compute/scale peers ($\le 12$B tokens or $\le 350$M params; OPT-350M is shown for reference at 180B tokens).}
+\caption{Unified zero-shot and language modeling scorecard (identical local RTX~4060 harness, 0-shot, bf16). Bold marks the best score among compute-matched peers ($\le 12$B tokens; OPT-350M at 180B tokens is shown on the right for reference).}
 \label{tab:peer}
+\renewcommand{\arraystretch}{1.18}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrr}
+\begin{tabular}{l>{\columncolor{mythi!55}}c>{\columncolor{mythi!28}}cccccc}
 \toprule
-\textbf{Model} & \textbf{Params} & \textbf{Tokens} & \textbf{HellaSwag} & \textbf{PIQA} & \textbf{ARC-E} & \textbf{ARC-C} & \textbf{WinoG} & \textbf{Avg5} & \textbf{LAMBADA} & \textbf{WT-2 BPB$\downarrow$} \\
+\textbf{Benchmark / Spec} &
+\textbf{\shortstack{myT-LLM-\\390M-v1}} &
+\textbf{\shortstack{myT-LLM-\\390M-v2}} &
+\textbf{\shortstack{Cerebras-\\GPT-590M}} &
+\textbf{\shortstack{GPT-2\\(124M)}} &
+\textbf{\shortstack{Pythia-410M\\(step5000)}} &
+\textbf{\shortstack{Cerebras-\\GPT-256M}} &
+\emph{\shortstack{OPT-350M\\(180B ref.)}} \\
 \midrule
-\rowcolor{mythi!75}
-\textbf{myT-LLM-390M-v1} & 392M & 10.3B & \textbf{32.4} & 63.5 & \textbf{41.2} & \textbf{25.9} & \textbf{53.6} & \textbf{43.3} & 30.5 & 1.076 \\
-\rowcolor{mythi!45}
-\textbf{myT-LLM-390M-v2} & 392M & 10.3B & \textbf{32.4} & \textbf{64.3} & 41.1 & 25.6 & 51.7 & \textbf{43.0} & 29.3 & 1.000 \\
-\rowcolor{mythi!22}
-\textbf{myT-LLM-390M-v3-web} & 392M & 10.3B & 29.3 & 63.7 & 38.4 & 22.1 & 50.9 & 40.9 & 28.9 & 1.034 \\
+\# Parameters & 392M & 392M & 590M & 124M & 405M & 256M & 331M \\
+\# Training Tokens & 10.3B & 10.3B & 11.8B & $\sim$40GB & 10.5B & 5.1B & 180B \\
+Context Length & 2048 & 2048 & 2048 & 1024 & 2048 & 2048 & 2048 \\
 \midrule
-Cerebras-GPT-590M & 590M & 11.8B & 32.3 & 63.2 & 41.1 & 23.5 & 49.9 & 42.0 & \textbf{36.2} & \textbf{0.901} \\
-GPT-2             & 124M & $\sim$40GB & 31.2 & 62.2 & 39.9 & 22.5 & 52.0 & 41.6 & 30.7 & 0.980 \\
-Pythia-410M (s5000) & 405M & 10.5B & 29.7 & 60.6 & 39.3 & 22.9 & 49.6 & 40.4 & 30.8 & 0.967 \\
-Cerebras-GPT-256M & 256M & 5.1B  & 28.6 & 61.5 & 37.5 & 21.8 & 50.7 & 40.0 & 29.2 & 0.973 \\
-Pythia-160M       & 162M & 300B  & 30.3 & 59.8 & 36.6 & 22.2 & 51.0 & 40.0 & 12.0 & 1.104 \\
+\rowcolor{mytblue!12}\multicolumn{8}{l}{\textbf{\color{mytblue}Commonsense \& World Reasoning (Zero-Shot, \% $\uparrow$)}} \\
+HellaSwag (\texttt{acc\_norm}) & \textbf{32.4} & \textbf{32.4} & 32.3 & 31.2 & 29.7 & 28.6 & 36.7 \\
+PIQA (\texttt{acc\_norm}) & 63.5 & \textbf{64.3} & 63.2 & 62.2 & 60.6 & 61.5 & 64.1 \\
+WinoGrande (\texttt{acc}) & \textbf{53.6} & 51.7 & 49.9 & 52.0 & 49.6 & 50.7 & 52.1 \\
 \midrule
-OPT-350M \emph{(180B ref.)} & 331M & 180B & 36.7 & 64.1 & 40.3 & 23.7 & 52.1 & 43.4 & 46.7 & 0.873 \\
+\rowcolor{mytblue!12}\multicolumn{8}{l}{\textbf{\color{mytblue}Science \& Composite Reasoning (Zero-Shot, \% $\uparrow$)}} \\
+ARC-Easy (\texttt{acc\_norm}) & \textbf{41.2} & 41.1 & 41.1 & 39.9 & 39.3 & 37.5 & 40.3 \\
+ARC-Challenge (\texttt{acc\_norm}) & \textbf{25.9} & 25.6 & 23.5 & 22.5 & 22.9 & 21.8 & 23.7 \\
+\textbf{5-Task Average (Avg5)} & \textbf{43.3} & \textbf{43.0} & 42.0 & 41.6 & 40.4 & 40.0 & 43.4 \\
+\midrule
+\rowcolor{mytblue!12}\multicolumn{8}{l}{\textbf{\color{mytblue}Language Modeling \& Long-Range Fluency}} \\
+LAMBADA-OpenAI (\texttt{acc} \% $\uparrow$) & 30.5 & 29.3 & \textbf{36.2} & 30.7 & 30.8 & 29.2 & 46.7 \\
+LAMBADA-OpenAI (\texttt{ppl} $\downarrow$) & 80.3 & 66.1 & \textbf{28.5} & 38.5 & 47.4 & 56.7 & 14.7 \\
+WikiText-2 (\texttt{BPB} $\downarrow$) & 1.076 & 1.000 & \textbf{0.901} & 0.980 & 0.967 & 0.973 & 0.873 \\
+WikiText-2 (\texttt{word ppl} $\downarrow$) & 53.9 & 40.7 & \textbf{28.2} & 37.8 & 36.1 & 36.8 & 25.4 \\
+WikiText-103 Test (\texttt{BPB} $\downarrow$) & 1.260 & 1.123 & \textbf{0.995} & 1.076 & 1.080 & 1.079 & 0.979 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.98\textwidth]{../assets/images/benchmark_comparison.png}
+  \includegraphics[width=0.90\textwidth]{../assets/images/benchmark_comparison.png}
   \caption{Zero-shot accuracy of \texttt{myT-LLM-390M} (v1 and v2, 10.3B tokens) compared against peer open-source baselines evaluated under identical harness settings.}
   \label{fig:bench}
 \end{figure}
@@ -261,6 +268,7 @@ Key takeaways from Table~\ref{tab:peer}:
   \item \textbf{Outperforming Cerebras-GPT-590M:} With 34\% fewer parameters (392M vs.\ 590M) and 13\% fewer tokens (10.3B vs.\ 11.8B), \texttt{myT-LLM-390M-v1} beats \texttt{Cerebras-GPT-590M} on \textbf{all 5 reasoning benchmarks} (\textbf{43.3\%} vs.\ 42.0\% Avg5; +2.4\% ARC-C, +3.7\% WinoGrande), and \texttt{v2} beats it by +1.0\% Avg5 (+1.1\% PIQA, +2.1\% ARC-C, +1.8\% WinoGrande).
   \item \textbf{Outperforming Token-Matched Pythia-410M:} At matching scale (392M vs.\ 405M) and tokens (10.3B vs.\ 10.5B), \texttt{myT-LLM-390M-v1} and \texttt{v2} beat \texttt{Pythia-410M@step5000} by \textbf{+2.9\%} and \textbf{+2.6\%} Avg5, winning all 5 reasoning tasks.
   \item \textbf{17$\times$ Token Efficiency vs.\ OPT-350M:} \texttt{myT-LLM-390M-v1} matches \texttt{OPT-350M}'s 5-task average (43.3\% vs.\ 43.4\%) with 17$\times$ fewer tokens, outperforming it on ARC-Easy, ARC-Challenge, and WinoGrande.
+  \item \textbf{The Reasoning vs.\ Perplexity Trade-Off:} Table~\ref{tab:peer} reveals an instructive divergence between discriminative reasoning and surface perplexity: \texttt{myT-LLM-390M} dominates every compute-matched peer on all five zero-shot reasoning benchmarks, yet trails \texttt{Cerebras-GPT-590M} and \texttt{Pythia-410M@step5000} on WikiText BPB and LAMBADA perplexity. Two deliberate design choices explain this paradox: (i) our 100K-vocabulary \texttt{cl100k\_maha} tokenizer allocates $\sim$26\% of parameters to embeddings at 392M scale and compresses rare words into longer subwords that carry higher per-token surprise on encyclopedic text, and (ii) our educational/synthetic \texttt{Cosmopedia} mixture concentrates training signal on conceptual explanation and physical/scientific reasoning rather than Wikipedia-like news/book prose (which dominates The Pile). Broadening the corpus in \texttt{myT-LLM-390M-v2} substantially bridges this gap---cutting WikiText-2 BPB from 1.076 to \textbf{1.000} and unseen WikiText-103 BPB from 1.260 to \textbf{1.123}---while maintaining \textbf{43.0\%} Avg5 and achieving the highest PIQA score (\textbf{64.3\%}) among all models in Table~\ref{tab:peer}.
 \end{itemize}
 
 \subsection{Training Progression Across Milestones}
@@ -269,7 +277,7 @@ Figure~\ref{fig:scaling} and Table~\ref{tab:milestones} track capability emergen
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.98\textwidth]{../assets/images/milestone_scaling.png}
+  \includegraphics[width=0.92\textwidth]{../assets/images/milestone_scaling.png}
   \caption{Training progression across 390M milestones (1K--9.5K steps). Left: HellaSwag zero-shot \texttt{acc\_norm} surpassing Pythia-410M@10.5B and Cerebras-GPT-590M. Right: Unseen WikiText-103 test bits-per-byte.}
   \label{fig:scaling}
 \end{figure}
@@ -294,24 +302,21 @@ Figure~\ref{fig:scaling} and Table~\ref{tab:milestones} track capability emergen
 \end{tabular}}
 \end{table}
 
-\subsection{Full Extended Benchmark Table}
+\subsection{Additional Scales and Extended Baselines}
 
-For completeness, Table~\ref{tab:full} reports every evaluated myT-LLM scale alongside all 12 locally evaluated baselines, including over-trained references (Pythia 300B, SmolLM2 4T~\cite{allal2025smollm2}) and our early 1B checkpoint (\texttt{step275}, 0.59B tokens) paired with token-matched \texttt{Pythia-1B@step256} (0.54B tokens), where \texttt{myT-LLM-1B} achieves lower perplexity on WikiText-2 (971.9 vs.\ 1,765.3 wppl; 1.856 vs.\ 2.017 BPB).
+To avoid duplicating Table~\ref{tab:peer}, Table~\ref{tab:full} reports our remaining released myT-LLM scales alongside the remaining over-trained and larger baselines---including \texttt{Pythia-410M/1B} (300B), \texttt{SmolLM2-360M} (4T)~\cite{allal2025smollm2}, and our early 1B checkpoint (\texttt{step275}, 0.59B tokens) paired with token-matched \texttt{Pythia-1B@step256} (0.54B tokens), where \texttt{myT-LLM-1B} achieves lower WikiText-2 perplexity (971.9 vs.\ 1,765.3 wppl; 1.856 vs.\ 2.017 BPB).
 
 \begin{table}[H]
 \centering
-\caption{Extended zero-shot and held-out benchmark results across all myT-LLM scales and 12 baselines (same harness).}
+\caption{Additional myT-LLM scales and extended reference baselines (non-overlapping with Table~\ref{tab:peer}; identical local harness).}
 \label{tab:full}
+\renewcommand{\arraystretch}{0.90}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrrrrrrrrrr}
 \toprule
 \textbf{Model} & \textbf{Params} & \textbf{Tokens} & \textbf{HS} & \textbf{PIQA} & \textbf{ARC-E} & \textbf{ARC-C} & \textbf{WinoG} & \textbf{Avg5} & \textbf{LAM acc} & \textbf{LAM ppl} & \textbf{WT2 BPB} & \textbf{WT103 BPB} \\
 \midrule
-\rowcolor{mythi!55}
-\textbf{myT-LLM-390M-v1} & 392M & 10.3B & 32.4 & 63.5 & 41.2 & 25.9 & 53.6 & \textbf{43.3} & 30.5 & 80.3 & 1.076 & 1.260 \\
-\rowcolor{mythi!35}
-\textbf{myT-LLM-390M-v2} & 392M & 10.3B & 32.4 & 64.3 & 41.1 & 25.6 & 51.7 & \textbf{43.0} & 29.3 & 66.1 & 1.000 & 1.123 \\
-\rowcolor{mythi!18}
+\rowcolor{mythi!28}
 \textbf{myT-LLM-390M-v3-web} & 392M & 10.3B & 29.3 & 63.7 & 38.4 & 22.1 & 50.9 & \textbf{40.9} & 28.9 & 65.9 & 1.034 & 1.127 \\
 myT-LLM-162M-Stories & 162M & 4.2B & 26.3 & 55.8 & 33.8 & 22.7 & 48.2 & 37.4 & 14.3 & 723.8 & 1.510 & 1.914 \\
 myT-LLM-162M-Wiki & 162M & 6.2B & 26.0 & 52.3 & 27.9 & 23.5 & 50.5 & 36.0 & 10.9 & 45541 & 2.257 & 2.240 \\
@@ -320,12 +325,7 @@ myT-LLM-35M-Tiny & 35M & 6.5B & 25.4 & 52.0 & 28.3 & 23.5 & 51.7 & 36.2 & 0.1 & 
 myT-LLM-1B (step275) & 1.00B & 0.59B & 25.6 & 51.4 & 28.5 & 23.0 & 50.0 & 35.7 & 0.1 & 193810 & 1.856 & 2.338 \\
 \midrule
 Pythia-1B (step256) & 1.01B & 0.54B & 25.4 & 52.2 & 28.5 & 23.6 & 50.4 & 36.0 & 0.0 & 606788 & 2.017 & 2.344 \\
-Cerebras-GPT-256M & 256M & 5.1B & 28.6 & 61.5 & 37.5 & 21.8 & 50.7 & 40.0 & 29.2 & 56.7 & 0.973 & 1.079 \\
 Pythia-160M & 162M & 300B & 30.3 & 59.8 & 36.6 & 22.2 & 51.0 & 40.0 & 12.0 & 105.7 & 1.104 & 1.229 \\
-Pythia-410M (step5000) & 405M & 10.5B & 29.7 & 60.6 & 39.3 & 22.9 & 49.6 & 40.4 & 30.8 & 47.4 & 0.967 & 1.080 \\
-GPT-2 & 124M & $\sim$40GB & 31.2 & 62.2 & 39.9 & 22.5 & 52.0 & 41.6 & 30.7 & 38.5 & 0.980 & 1.076 \\
-Cerebras-GPT-590M & 590M & 11.8B & 32.3 & 63.2 & 41.1 & 23.5 & 49.9 & 42.0 & 36.2 & 28.5 & 0.901 & 0.995 \\
-OPT-350M & 331M & 180B & 36.7 & 64.1 & 40.3 & 23.7 & 52.1 & 43.4 & 46.7 & 14.7 & 0.873 & 0.979 \\
 GPT-2 Medium & 355M & $\sim$40GB & 39.4 & 66.5 & 43.7 & 25.0 & 53.3 & 45.6 & 41.3 & 17.8 & 0.890 & 0.975 \\
 Cerebras-GPT-1.3B & 1.32B & 26.3B & 38.5 & 66.7 & 45.8 & 25.3 & 52.0 & 45.7 & 45.8 & 14.2 & 0.818 & 0.899 \\
 Pythia-410M & 405M & 300B & 40.3 & 66.9 & 45.4 & 23.6 & 52.6 & 45.8 & 47.8 & 12.8 & 0.819 & 0.902 \\
@@ -336,6 +336,7 @@ SmolLM2-360M & 362M & 4,000B & 56.4 & 72.2 & 68.2 & 38.2 & 59.0 & 58.8 & 53.1 & 
 \end{table}
 
 % -------------------------------------------------------------------------
+\vspace{-6pt}
 \section{Qualitative Generation Samples}
 
 Table~\ref{tab:samples} presents unedited zero-shot completions generated by our 392M base models using nucleus/top-$k$ sampling ($T = 0.72$, $p = 0.92$, $k = 50$, repetition penalty $1.18$) with KV-cached decoding (\texttt{benchmarks/generate.py}).
@@ -344,8 +345,9 @@ Table~\ref{tab:samples} presents unedited zero-shot completions generated by our
 \centering
 \caption{Selected qualitative completions from the \texttt{myT-LLM-390M} family (base pre-trained models, zero-shot).}
 \label{tab:samples}
-\small
-\begin{tabular}{p{0.15\textwidth}p{0.25\textwidth}p{0.52\textwidth}}
+\footnotesize
+\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{p{0.14\textwidth}p{0.24\textwidth}p{0.55\textwidth}}
 \toprule
 \textbf{Model} & \textbf{Prompt} & \textbf{Generated Continuation} \\
 \midrule
@@ -361,6 +363,7 @@ Table~\ref{tab:samples} presents unedited zero-shot completions generated by our
 \end{table}
 
 % -------------------------------------------------------------------------
+\vspace{-6pt}
 \section{Conclusion and Future Work}
 
 We presented \textbf{myT-LLM}, an open, from-scratch decoder-only Transformer stack validated through 55 controlled ablations and 35+ multi-scale pre-training runs. On 10.3B tokens, our 392M models surpass \textbf{Cerebras-GPT-590M} and token-matched \textbf{Pythia-410M @ 10.5B} across zero-shot reasoning benchmarks and achieve 1.000 BPB on WikiText-2, demonstrating that modern architectural primitives (GQA, RoPE, Pre-RMSNorm, SwiGLU) paired with curated multi-domain mixtures deliver strong compute efficiency even on single-GPU budgets.
@@ -373,9 +376,10 @@ Planned future directions include:
 \end{enumerate}
 
 % -------------------------------------------------------------------------
+\vspace{-10pt}
 \begin{thebibliography}{99}
-\footnotesize
-\setlength{\itemsep}{1pt}
+\scriptsize
+\setlength{\itemsep}{0pt}
 \setlength{\parskip}{0pt}
 \bibitem{vaswani2017attention} A.~Vaswani et al., ``Attention Is All You Need,'' \emph{NeurIPS}, 2017.
 \bibitem{radford2019gpt2} A.~Radford et al., ``Language Models are Unsupervised Multitask Learners,'' OpenAI Technical Report, 2019.
