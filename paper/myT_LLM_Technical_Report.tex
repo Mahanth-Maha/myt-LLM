@@ -1,0 +1,362 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{hyperref}
+
+\definecolor{mytblue}{HTML}{1D4ED8}
+\definecolor{mytdark}{HTML}{0F172A}
+\definecolor{mytsub}{HTML}{475569}
+\definecolor{mytbg}{HTML}{F1F5F9}
+\definecolor{mythi}{HTML}{DBEAFE}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=mytblue,
+  urlcolor=mytblue,
+  citecolor=mytblue,
+  pdftitle={myT-LLM Technical Report},
+  pdfauthor={Mahanth Yalla}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mytsub}\textsc{myT-LLM Technical Report}}
+\fancyhead[R]{\small\color{mytsub}\textsc{Mahanth Yalla --- IISc Bengaluru}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\captionsetup{font=small,labelfont=bf}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% Title Block (Qwen / Cerebras-GPT Technical Report Style)
+% -------------------------------------------------------------------------
+\thispagestyle{plain}
+\begin{center}
+  \includegraphics[width=0.92\textwidth]{../assets/images/myt_llm_banner.jpg}\\[1.1em]
+  {\LARGE\bfseries\color{mytdark} myT-LLM: Designing, Ablating, and Pre-Training Decoder-Only\\[0.2em] Foundation Language Models from Scratch}\\[0.9em]
+  {\large\bfseries Mahanth Yalla}\\[0.25em]
+  {\normalsize\color{mytsub} M.Tech Artificial Intelligence, Indian Institute of Science (IISc), Bengaluru}\\[0.45em]
+  {\small
+    \href{https://github.com/Mahanth-Maha/myt-LLM}{\texttt{GitHub}} \quad$\cdot$\quad
+    \href{https://mahanth-maha.github.io/myt-LLM/}{\texttt{Project Page}} \quad$\cdot$\quad
+    \href{https://huggingface.co/myalla}{\texttt{Hugging Face Models}} \quad$\cdot$\quad
+    \href{https://mahanthyalla.in}{\texttt{mahanthyalla.in}}
+  }
+\end{center}
+
+\vspace{0.4em}
+\noindent\fcolorbox{mytblue!40}{mytbg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\vspace{0.3em}
+\noindent\textbf{\color{mytdark}Abstract.}\quad
+We present \textbf{myT-LLM} (\emph{mighty-LLM}), an open-source family of decoder-only foundation language models engineered, ablated, pre-trained, and evaluated completely from scratch in PyTorch. Spanning \textbf{35M to 1.0B parameters}, myT-LLM combines modern Transformer design choices---Grouped-Query Attention (GQA), Rotary Positional Embeddings (RoPE), Pre-RMSNorm, fused SwiGLU feed-forward layers, a 100K-vocabulary BPE tokenizer (\texttt{cl100k\_maha}), and SDPA FlashAttention with \texttt{torch.compile}---grounded in \textbf{55 controlled architectural ablation runs} and \textbf{35+ pre-training runs} totaling approximately \textbf{450 AMD MI300X GPU-hours}. To ensure strictly comparable results, we evaluate every myT-LLM checkpoint alongside 12 open-source baselines on the exact same local harness (\texttt{lm-evaluation-harness}, bf16, single RTX~4060 GPU). Our flagship \textbf{392M-parameter models trained on 10.3B tokens} (\texttt{myT-LLM-390M-v1} and \texttt{myT-LLM-390M-v2}) achieve \textbf{43.3\%} and \textbf{43.0\%} 5-task zero-shot accuracy across HellaSwag, PIQA, ARC-Easy, ARC-Challenge, and WinoGrande---outperforming \textbf{Cerebras-GPT-590M} (590M parameters, 11.8B tokens; 42.0\%), token-matched \textbf{Pythia-410M @ 10.5B tokens} (40.4\%), \textbf{Cerebras-GPT-256M} (40.0\%), \textbf{GPT-2} (41.6\%), and \textbf{Pythia-160M} (300B tokens; 40.0\%), while matching \textbf{OPT-350M} (43.4\%) with \textbf{17$\times$ fewer training tokens}. Furthermore, \texttt{myT-LLM-390M-v2} attains \textbf{1.000 bits-per-byte} on WikiText-2 (40.7 word perplexity) and \textbf{1.123 BPB} on unseen WikiText-103 test. We openly release the model weights, training infrastructure, evaluation scripts, and milestone scaling curves.
+\vspace{0.3em}
+\end{minipage}}
+
+\vspace{0.6em}
+
+% -------------------------------------------------------------------------
+\section{Introduction}
+
+Understanding modern large language models requires bridging theoretical architecture choices with end-to-end systems engineering: tokenization, streaming data pipelines, fused attention kernels, numerical stability in reduced precision, and reproducible evaluation. While frontier models are trained across thousands of accelerators on trillions of tokens, transparent, single-node pre-training projects remain valuable for studying architecture efficiency, compute-optimal scaling, and empirical data-mixture effects.
+
+Building directly upon our educational precursor \texttt{miniGPT}, we developed \textbf{myT-LLM} as a complete from-scratch pre-training stack targeting modern decoder-only architectures inspired by the LLaMA~\cite{touvron2023llama}, Qwen~\cite{bai2023qwen}, and Cerebras-GPT~\cite{dey2023cerebras} lineages. Rather than copying hyperparameters without verification, our development proceeded in two structured phases:
+\begin{enumerate}
+  \item \textbf{Controlled Architecture Ablations (55 runs, $\sim$175 GPU-hours):} Systematic comparisons of normalization placement, activation functions, attention grouping, FFN width, and fused attention kernels on small-scale proxies.
+  \item \textbf{Multi-Scale Pre-Training \& Reproducible Benchmarking (35+ runs, $\sim$275 GPU-hours):} Training models from 35M to 1.0B parameters on single AMD MI300X GPUs in \texttt{bf16}, culminating in three full 10.3B-token pre-training runs at the 392M scale evaluated head-to-head against 12 published open-source models on an identical local harness.
+\end{enumerate}
+
+Our key empirical findings are:
+\begin{itemize}
+  \item \textbf{Strong Compute Efficiency:} On 10.3B tokens, \texttt{myT-LLM-390M-v1} reaches \textbf{43.3\%} 5-task zero-shot accuracy, beating \textbf{Cerebras-GPT-590M} (42.0\%, 1.5$\times$ larger and trained on 11.8B tokens) across all 5 reasoning benchmarks, and beating token-matched \textbf{Pythia-410M @ 10.5B tokens} (40.4\%) by \textbf{+2.9\%}.
+  \item \textbf{Balanced Fluency and Reasoning:} \texttt{myT-LLM-390M-v2} achieves \textbf{43.0\%} Avg5 (including \textbf{64.3\%} PIQA) alongside \textbf{40.7} WikiText-2 word perplexity (\textbf{1.000 BPB}) and \textbf{1.123 BPB} on unseen WikiText-103 test.
+  \item \textbf{Verified Systems Speedups:} Combining PyTorch SDPA FlashAttention with \texttt{torch.compile} reduced wall-clock training time by \textbf{35\%} ($45.5 \rightarrow 29.4$ min) while sustaining \textbf{83K tokens/s} at 392M and \textbf{474K tokens/s} at 35M on a single MI300X.
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{Model Architecture and Ablation Studies}
+
+\subsection{Architecture Design}
+
+Every myT-LLM model follows a clean, pre-normalized decoder-only Transformer architecture implemented natively in PyTorch (\texttt{prod/architecture.py}):
+\begin{itemize}
+  \item \textbf{Pre-RMSNorm:} Root Mean Square Layer Normalization~\cite{zhang2019rmsnorm} ($\epsilon = 10^{-5}$) applied before both the attention and feed-forward sublayers, as well as prior to the language modeling head, computed in \texttt{fp32} for numerical stability.
+  \item \textbf{Grouped-Query Attention (GQA) with RoPE:} Multi-head self-attention with shared key/value heads~\cite{ainslie2023gqa} (e.g., 16 query heads and 4 KV heads at 392M) and Rotary Positional Embeddings~\cite{su2021rope} ($\theta = 10{,}000$) with NTK-aware scaling support for context extension.
+  \item \textbf{Fused SwiGLU FFN:} Gated feed-forward blocks~\cite{shazeer2020glu} projecting $d \rightarrow 2 d_{\text{ff}}$ in a single fused linear layer followed by $\text{SiLU}(a) \odot b$ and a down-projection $d_{\text{ff}} \rightarrow d$, without bias terms.
+  \item \textbf{Weight Tying \& Scaled Residual Initialization:} Input token embeddings and output LM head weights are tied; linear weights are initialized from $\mathcal{N}(0, 0.02^2)$ with residual output projections scaled by $(2 N_L)^{-1/2}$ following GPT-2~\cite{radford2019gpt2}.
+  \item \textbf{Tokenizer (\texttt{cl100k\_maha}):} Extends OpenAI's \texttt{cl100k\_base} BPE vocabulary with custom document-boundary and unknown special tokens, padded to a hardware-friendly embedding table size of $V = 100{,}352$ (divisible by 128).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Architectural specifications of the released myT-LLM model family.}
+\label{tab:arch}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Layers ($N_L$)} & \textbf{$d_{\text{model}}$} & \textbf{$d_{\text{ff}}$} & \textbf{Heads ($Q$/$KV$)} & \textbf{Context} & \textbf{MI300X Tok/s} \\
+\midrule
+myT-LLM-35M-Tiny      & 35.1M   & 12 & 256  & 768  & 8 / 4     & 512  & 474K \\
+myT-LLM-162M-Small    & 162.0M  & 12 & 768  & 2048 & 12 / 6    & 1024 & 214K \\
+\rowcolor{mythi!60}
+\textbf{myT-LLM-390M (v1/v2/v3)} & \textbf{392.2M} & \textbf{24} & \textbf{1024} & \textbf{3072} & \textbf{16 / 4} & \textbf{2048} & \textbf{83K} \\
+myT-LLM-1B (Early Ckpt) & 1,003.6M & 32 & 1536 & 4096 & 256 / 128 & 1536 & 14.2K \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Controlled Architectural Ablations}
+
+Prior to large-scale pre-training, we conducted 55 controlled ablation experiments ($\sim$175 GPU-hours) in our \texttt{miniGPT} suite (stages 07--09; 50K iterations, batch size 512, context length 128 on WikiText). Figure~\ref{fig:ablations} and Table~\ref{tab:ablations} summarize the three highest-signal studies that directly governed our production architecture:
+\begin{enumerate}
+  \item \textbf{Normalization Placement (08\_02):} Replacing LayerNorm with RMSNorm in both attention and FFN positions lowered validation loss from \textbf{3.130} to \textbf{2.945} ($\Delta = -0.185$).
+  \item \textbf{Activation Function (08\_03):} Comparing eight nonlinearities confirmed gated activations (GLU 2.956, \textbf{SwiGLU 2.975}) substantially outperformed GELU (3.053) and Softplus (3.099). We adopted fused SwiGLU for its strong empirical scaling in modern LLMs.
+  \item \textbf{Attention Kernel \& Compilation (08\_04):} Moving from manual attention to PyTorch SDPA FlashAttention~\cite{dao2022flashattention} + \texttt{torch.compile} reduced wall-clock training time by \textbf{35\%} ($45.5\text{ min} \rightarrow 29.4\text{ min}$) while improving validation loss from 2.966 to 2.500.
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/images/ablations.png}
+  \caption{Controlled architectural ablation studies (stage 08, 50K steps). Pre-RMSNorm (left), SwiGLU activation (center), and SDPA FlashAttention with \texttt{torch.compile} (right, $-35\%$ wall-clock time) directly shaped the myT-LLM production architecture.}
+  \label{fig:ablations}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Summary of key architectural ablations from \texttt{miniGPT} stage 08.}
+\label{tab:ablations}
+\small
+\begin{tabular}{llrr}
+\toprule
+\textbf{Study} & \textbf{Configuration} & \textbf{Val Loss $\downarrow$} & \textbf{Train Time} \\
+\midrule
+\multirow{4}{*}{Norm Placement (08\_02)}
+  & LayerNorm + LayerNorm & 3.130 & -- \\
+  & LayerNorm + RMSNorm   & 3.110 & -- \\
+  & RMSNorm + LayerNorm   & 2.985 & -- \\
+  & \textbf{RMSNorm + RMSNorm (chosen)} & \textbf{2.945} & -- \\
+\midrule
+\multirow{4}{*}{Activation (08\_03)}
+  & Softplus / GELU       & 3.099 / 3.053 & -- \\
+  & SiLU / SwiGLU-fast    & 2.986 / 3.002 & -- \\
+  & \textbf{SwiGLU (chosen)} & \textbf{2.975} & -- \\
+  & ReLU / GLU            & 2.958 / 2.956 & -- \\
+\midrule
+\multirow{3}{*}{Attention Kernel (08\_04)}
+  & Manual Attention      & 2.966 & 45.5 min \\
+  & SDPA FlashAttention   & 2.566 & 47.7 min \\
+  & \textbf{FlashAttention + \texttt{torch.compile} (chosen)} & \textbf{2.500} & \textbf{29.4 min (-35\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Pre-Training Infrastructure and Data Mixtures}
+
+All production runs were trained on single AMD MI300X GPUs using PyTorch ROCm with native \texttt{bf16} precision and \texttt{torch.compile} (\texttt{max-autotune}). Our training stack (\texttt{prod/trainer.py}, \texttt{prod/optimizer\_config.py}) implements:
+\begin{itemize}
+  \item \textbf{Optimization:} Fused AdamW ($\beta_1 = 0.9$, $\beta_2 = 0.95$, weight decay $0.1$, $\epsilon = 10^{-8}$), gradient clipping at global norm $1.0$, automatic NaN/inf step skipping, and a cosine learning-rate schedule with linear warmup decaying to 10\% of peak LR.
+  \item \textbf{Batching \& Stability:} Effective batch size of \textbf{1,081,344 tokens/step} (micro-batch 24 $\times$ 22 accumulation steps $\times$ context 2048) for 392M models across \textbf{9,539 optimizer steps} ($\approx \mathbf{10.31B}$ tokens, $\sim$34.5 hours per run), paired with Exponential Moving Average (EMA, decay 0.995) weight tracking and asynchronous milestone checkpointing.
+  \item \textbf{Pre-Training Corpora:} Three distinct 10.3B-token data mixtures drawn from a 121B-token tokenized pool spanning educational synthetic text (Cosmopedia), curated web corpora (WanJuan-CC), encyclopedic text (WikiText), books (BookCorpus), stories, and parallel text (Europarl):
+    \begin{enumerate}
+      \item \textbf{\texttt{myT-LLM-390M-v1} (sane-mix):} Balanced multi-domain mixture emphasizing high-quality educational/synthetic and web sources; strongest overall zero-shot reasoning (\textbf{43.3\%} Avg5).
+      \item \textbf{\texttt{myT-LLM-390M-v2} (insane-mix):} Broader diverse multi-source mixture; best balance of reasoning (\textbf{43.0\%} Avg5, \textbf{64.3\%} PIQA) and language modeling (\textbf{1.000 BPB} on WikiText-2, \textbf{1.123 BPB} on unseen WikiText-103).
+      \item \textbf{\texttt{myT-LLM-390M-v3-web} (web-mix):} Pure web-focused corpus exhibiting smooth monotonic scaling across all milestones (\textbf{40.9\%} Avg5, \textbf{1.034 BPB} on WikiText-2).
+    \end{enumerate}
+\end{itemize}
+
+% -------------------------------------------------------------------------
+\section{Evaluation Methodology and Benchmark Results}
+
+\subsection{Reproducible Local Harness Protocol}
+
+To eliminate cross-paper reporting discrepancies, we did \textbf{not} copy any baseline numbers from external publications. Every myT-LLM checkpoint (27 checkpoints across families and milestones) and all 12 open-source baselines were evaluated locally on the same GPU (NVIDIA RTX~4060, 8~GB VRAM) using a single unified \texttt{lm-evaluation-harness} (v0.4.13) wrapper (\texttt{benchmarks/eval\_lmeval.py}) in \texttt{bf16} weights with \texttt{fp32} log-softmax scoring and native BOS token handling per model family. We evaluate seven standard zero-shot tasks:
+\textbf{HellaSwag} (\texttt{acc\_norm}), \textbf{PIQA} (\texttt{acc\_norm}), \textbf{ARC-Easy} (\texttt{acc\_norm}), \textbf{ARC-Challenge} (\texttt{acc\_norm}), \textbf{WinoGrande} (\texttt{acc}), \textbf{LAMBADA-OpenAI} (\texttt{acc} and perplexity), and \textbf{WikiText-2} (word perplexity and tokenizer-independent bits-per-byte, BPB). We additionally measure non-overlapping (\texttt{stride = context\_length}) loss and BPB on the unseen Hugging Face \textbf{WikiText-103 test} split (\texttt{eval\_perplexity.py}).
+
+\subsection{Peer-Matched Zero-Shot Comparison}
+
+Table~\ref{tab:peer} and Figure~\ref{fig:bench} compare our 392M models against scale- and compute-matched open-source baselines, including \textbf{Cerebras-GPT-256M/590M}~\cite{dey2023cerebras}, \textbf{GPT-2}~\cite{radford2019gpt2}, \textbf{Pythia-160M}, token-matched \textbf{Pythia-410M @ step 5000 (10.5B tokens)}~\cite{biderman2023pythia}, and \textbf{OPT-350M}~\cite{zhang2022opt}.
+
+\begin{table}[t]
+\centering
+\caption{Zero-shot evaluation against peer open-source baselines (all run on the identical local harness, 0-shot, bf16). Bold highlights the best score among compute/scale peers ($\le 12$B tokens or $\le 350$M params; OPT-350M is shown for reference at 180B tokens).}
+\label{tab:peer}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Tokens} & \textbf{HellaSwag} & \textbf{PIQA} & \textbf{ARC-E} & \textbf{ARC-C} & \textbf{WinoG} & \textbf{Avg5} & \textbf{LAMBADA} & \textbf{WT-2 BPB$\downarrow$} \\
+\midrule
+\rowcolor{mythi!70}
+\textbf{myT-LLM-390M-v1} & 392M & 10.3B & \textbf{32.4} & 63.5 & \textbf{41.2} & \textbf{25.9} & \textbf{53.6} & \textbf{43.3} & 30.5 & 1.076 \\
+\rowcolor{mythi!45}
+\textbf{myT-LLM-390M-v2} & 392M & 10.3B & \textbf{32.4} & \textbf{64.3} & 41.1 & 25.6 & 51.7 & \textbf{43.0} & 29.3 & 1.000 \\
+\rowcolor{mythi!25}
+\textbf{myT-LLM-390M-v3-web} & 392M & 10.3B & 29.3 & 63.7 & 38.4 & 22.1 & 50.9 & 40.9 & 28.9 & 1.034 \\
+\midrule
+Cerebras-GPT-590M & 590M & 11.8B & 32.3 & 63.2 & 41.1 & 23.5 & 49.9 & 42.0 & \textbf{36.2} & \textbf{0.901} \\
+GPT-2             & 124M & $\sim$40GB & 31.2 & 62.2 & 39.9 & 22.5 & 52.0 & 41.6 & 30.7 & 0.980 \\
+Pythia-410M (s5000) & 405M & 10.5B & 29.7 & 60.6 & 39.3 & 22.9 & 49.6 & 40.4 & 30.8 & 0.967 \\
+Cerebras-GPT-256M & 256M & 5.1B  & 28.6 & 61.5 & 37.5 & 21.8 & 50.7 & 40.0 & 29.2 & 0.973 \\
+Pythia-160M       & 162M & 300B  & 30.3 & 59.8 & 36.6 & 22.2 & 51.0 & 40.0 & 12.0 & 1.104 \\
+\midrule
+OPT-350M \emph{(180B ref.)} & 331M & 180B & 36.7 & 64.1 & 40.3 & 23.7 & 52.1 & 43.4 & 46.7 & 0.873 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/images/benchmark_comparison.png}
+  \caption{Zero-shot accuracy of \texttt{myT-LLM-390M} (v1 and v2, 10.3B tokens) compared against peer open-source baselines evaluated under identical harness settings.}
+  \label{fig:bench}
+\end{figure}
+
+Key observations from Table~\ref{tab:peer}:
+\begin{itemize}
+  \item \textbf{Outperforming Cerebras-GPT-590M:} Despite having 34\% fewer parameters (392M vs.\ 590M) and 13\% fewer training tokens (10.3B vs.\ 11.8B), \texttt{myT-LLM-390M-v1} outperforms \texttt{Cerebras-GPT-590M} on \textbf{all 5 reasoning tasks} (\textbf{43.3\%} vs.\ 42.0\% Avg5; +2.4\% ARC-Challenge, +3.7\% WinoGrande), and \texttt{myT-LLM-390M-v2} outperforms it by +1.0\% Avg5 (+1.1\% PIQA, +2.1\% ARC-Challenge, +1.8\% WinoGrande).
+  \item \textbf{Outperforming Token-Matched Pythia-410M:} At nearly identical parameter count (392M vs.\ 405M) and token count (10.3B vs.\ 10.5B), \texttt{myT-LLM-390M-v1} and \texttt{v2} surpass \texttt{Pythia-410M@step5000} by \textbf{+2.9\%} and \textbf{+2.6\%} Avg5 respectively, winning all 5 reasoning benchmarks.
+  \item \textbf{17$\times$ Token Efficiency vs.\ OPT-350M:} \texttt{myT-LLM-390M-v1} matches \texttt{OPT-350M}'s 5-task average (43.3\% vs.\ 43.4\%) using 17$\times$ fewer tokens, outperforming OPT-350M on ARC-Easy, ARC-Challenge, and WinoGrande.
+\end{itemize}
+
+\subsection{Training Progression Across Milestones}
+
+Figure~\ref{fig:scaling} and Table~\ref{tab:milestones} track HellaSwag accuracy, LAMBADA accuracy, and unseen WikiText-103 test BPB from 1.08B tokens (step 1,000) to 10.31B tokens (step 9,539). All three 392M runs demonstrate consistent capability emergence, with \texttt{v3-web} improving strictly monotonically across every checkpoint ($1.878 \rightarrow 1.127$ BPB; $25.0\% \rightarrow 29.3\%$ HellaSwag) and both \texttt{v1-sane} and \texttt{v2-insane} surpassing the \texttt{Cerebras-GPT-590M} HellaSwag reference line by step 8,000--9,539.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../assets/images/milestone_scaling.png}
+  \caption{Training progression across 390M milestones (1K--9.5K steps). Left: HellaSwag zero-shot \texttt{acc\_norm} surpassing Pythia-410M@10.5B and Cerebras-GPT-590M. Right: Unseen WikiText-103 test bits-per-byte.}
+  \label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{390M milestone scaling across steps 1,000--9,539 (1.08B--10.31B tokens).}
+\label{tab:milestones}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rr|rrr|rrr|rrr}
+\toprule
+ & & \multicolumn{3}{c|}{\textbf{v1-sane}} & \multicolumn{3}{c|}{\textbf{v2-insane}} & \multicolumn{3}{c}{\textbf{v3-web}} \\
+\textbf{Step} & \textbf{Tokens} & \textbf{HS (\%)} & \textbf{LAM (\%)} & \textbf{WT103 BPB} & \textbf{HS (\%)} & \textbf{LAM (\%)} & \textbf{WT103 BPB} & \textbf{HS (\%)} & \textbf{LAM (\%)} & \textbf{WT103 BPB} \\
+\midrule
+1,000 & 1.08B  & 26.23 & 9.43  & 1.422 & 25.56 & 4.95  & 1.569 & 25.02 & 0.23  & 1.878 \\
+2,000 & 2.16B  & 29.06 & 14.40 & 1.505 & 28.16 & 15.54 & 1.639 & 26.16 & 10.56 & 1.382 \\
+3,000 & 3.24B  & 29.35 & 15.84 & 1.504 & 29.32 & 22.49 & 1.246 & 26.89 & 18.36 & 1.265 \\
+5,000 & 5.41B  & 32.15 & 17.31 & 1.496 & 31.79 & 25.42 & 1.185 & 28.49 & 27.65 & 1.172 \\
+8,000 & 8.65B  & \textbf{32.75} & 30.14 & \textbf{1.237} & 32.15 & \textbf{32.87} & 1.161 & 29.16 & 28.39 & 1.128 \\
+9,539 & 10.31B & 32.40 & \textbf{30.51} & 1.260 & \textbf{32.35} & 29.34 & \textbf{1.123} & \textbf{29.31} & \textbf{28.86} & \textbf{1.127} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Full Extended Benchmark Table}
+
+For completeness and transparency, Table~\ref{tab:full} reports every evaluated myT-LLM scale alongside all 12 locally evaluated baselines, including heavily over-trained reference models (Pythia 300B, SmolLM2 4T~\cite{allal2025smollm2}) and our early 1B checkpoint (\texttt{step275}, 0.59B tokens) paired with token-matched \texttt{Pythia-1B@step256} (0.54B tokens), where \texttt{myT-LLM-1B} achieves lower perplexity on WikiText-2 (971.9 vs.\ 1,765.3 wppl; 1.856 vs.\ 2.017 BPB).
+
+\begin{table}[t]
+\centering
+\caption{Extended zero-shot and held-out benchmark results across all myT-LLM scales and 12 baselines (same harness).}
+\label{tab:full}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Tokens} & \textbf{HS} & \textbf{PIQA} & \textbf{ARC-E} & \textbf{ARC-C} & \textbf{WinoG} & \textbf{Avg5} & \textbf{LAM acc} & \textbf{LAM ppl} & \textbf{WT2 BPB} & \textbf{WT103 BPB} \\
+\midrule
+\textbf{myT-LLM-390M-v1} & 392M & 10.3B & 32.4 & 63.5 & 41.2 & 25.9 & 53.6 & \textbf{43.3} & 30.5 & 80.3 & 1.076 & 1.260 \\
+\textbf{myT-LLM-390M-v2} & 392M & 10.3B & 32.4 & 64.3 & 41.1 & 25.6 & 51.7 & \textbf{43.0} & 29.3 & 66.1 & 1.000 & 1.123 \\
+\textbf{myT-LLM-390M-v3-web} & 392M & 10.3B & 29.3 & 63.7 & 38.4 & 22.1 & 50.9 & \textbf{40.9} & 28.9 & 65.9 & 1.034 & 1.127 \\
+myT-LLM-162M-Stories & 162M & 4.2B & 26.3 & 55.8 & 33.8 & 22.7 & 48.2 & 37.4 & 14.3 & 723.8 & 1.510 & 1.914 \\
+myT-LLM-162M-Wiki & 162M & 6.2B & 26.0 & 52.3 & 27.9 & 23.5 & 50.5 & 36.0 & 10.9 & 45541 & 2.257 & 2.240 \\
+myT-LLM-162M-Books & 162M & 3.5B & 25.0 & 50.2 & 25.5 & 25.5 & 50.9 & 35.4 & 0.3 & 753333 & 2.532 & 2.491 \\
+myT-LLM-35M-Tiny & 35M & 6.5B & 25.4 & 52.0 & 28.3 & 23.5 & 51.7 & 36.2 & 0.1 & 151907 & 1.875 & 2.359 \\
+myT-LLM-1B (step275) & 1.00B & 0.59B & 25.6 & 51.4 & 28.5 & 23.0 & 50.0 & 35.7 & 0.1 & 193810 & 1.856 & 2.338 \\
+\midrule
+Pythia-1B (step256) & 1.01B & 0.54B & 25.4 & 52.2 & 28.5 & 23.6 & 50.4 & 36.0 & 0.0 & 606788 & 2.017 & 2.344 \\
+Cerebras-GPT-256M & 256M & 5.1B & 28.6 & 61.5 & 37.5 & 21.8 & 50.7 & 40.0 & 29.2 & 56.7 & 0.973 & 1.079 \\
+Pythia-160M & 162M & 300B & 30.3 & 59.8 & 36.6 & 22.2 & 51.0 & 40.0 & 12.0 & 105.7 & 1.104 & 1.229 \\
+Pythia-410M (step5000) & 405M & 10.5B & 29.7 & 60.6 & 39.3 & 22.9 & 49.6 & 40.4 & 30.8 & 47.4 & 0.967 & 1.080 \\
+GPT-2 & 124M & $\sim$40GB & 31.2 & 62.2 & 39.9 & 22.5 & 52.0 & 41.6 & 30.7 & 38.5 & 0.980 & 1.076 \\
+Cerebras-GPT-590M & 590M & 11.8B & 32.3 & 63.2 & 41.1 & 23.5 & 49.9 & 42.0 & 36.2 & 28.5 & 0.901 & 0.995 \\
+OPT-350M & 331M & 180B & 36.7 & 64.1 & 40.3 & 23.7 & 52.1 & 43.4 & 46.7 & 14.7 & 0.873 & 0.979 \\
+GPT-2 Medium & 355M & $\sim$40GB & 39.4 & 66.5 & 43.7 & 25.0 & 53.3 & 45.6 & 41.3 & 17.8 & 0.890 & 0.975 \\
+Cerebras-GPT-1.3B & 1.32B & 26.3B & 38.5 & 66.7 & 45.8 & 25.3 & 52.0 & 45.7 & 45.8 & 14.2 & 0.818 & 0.899 \\
+Pythia-410M & 405M & 300B & 40.3 & 66.9 & 45.4 & 23.6 & 52.6 & 45.8 & 47.8 & 12.8 & 0.819 & 0.902 \\
+Pythia-1B & 1.01B & 300B & 47.2 & 69.6 & 49.0 & 27.0 & 53.2 & 49.2 & 55.8 & 7.9 & 0.756 & 0.829 \\
+SmolLM2-360M & 362M & 4,000B & 56.4 & 72.2 & 68.2 & 38.2 & 59.0 & 58.8 & 53.1 & 9.4 & 0.766 & 0.830 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Qualitative Generation Samples}
+
+Table~\ref{tab:samples} presents unedited completions generated by our 392M base models using nucleus/top-$k$ sampling ($T=0.72$, $p=0.92$, $k=50$, repetition penalty $1.18$) with KV-cached decoding (\texttt{benchmarks/generate.py}).
+
+\begin{table}[H]
+\centering
+\caption{Selected qualitative completions from the \texttt{myT-LLM-390M} family (base pre-trained models, zero-shot).}
+\label{tab:samples}
+\small
+\begin{tabular}{p{0.18\textwidth}p{0.25\textwidth}p{0.50\textwidth}}
+\toprule
+\textbf{Model} & \textbf{Prompt} & \textbf{Generated Continuation} \\
+\midrule
+\texttt{390M-v2} & \emph{In machine learning, a neural network is} & responsible for processing input from various sources such as visualizations, audio, and video. At its core, a neural network comprises three main components: an input layer, which contains the decision variable (often denoted by ``u''), and a corresponding output layer that receives inputs from other layers within the system. \\
+\midrule
+\texttt{390M-v2} & \emph{Photosynthesis is the biological process by which} & plants convert sunlight into water and nutrients, thus supporting overall growth and development. This process can be described mathematically using three key parameters: (1) temperature, (2) light intensity, and (3) water availability. \\
+\midrule
+\texttt{390M-v1} & \emph{Once upon a time} & , there was a curious little girl named Lily who loved playing with her toy car. She had been thinking about how to make it more fun. \\
+\midrule
+\texttt{390M-v3-web} & \emph{The capital of France is} & the city of Paris, which has a population of 1.5 million people. In addition to its historical and cultural significance, it also offers an excellent opportunity for tourists who want to explore the region's rich history. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
+\section{Conclusion and Future Work}
+
+We presented \textbf{myT-LLM}, an open, from-scratch decoder-only Transformer stack validated through 55 controlled ablations and 35+ multi-scale pre-training runs. On 10.3B tokens, our 392M models surpass \textbf{Cerebras-GPT-590M} and token-matched \textbf{Pythia-410M @ 10.5B} across zero-shot reasoning benchmarks and reach 1.000 BPB on WikiText-2, demonstrating that modern architectural choices (GQA, RoPE, Pre-RMSNorm, SwiGLU) paired with curated multi-domain mixtures yield strong compute efficiency even on single-GPU budgets.
+
+Planned future directions include:
+\begin{enumerate}
+  \item \textbf{Post-Training (\texttt{myT-LLM-390M-Instruct}):} Supervised fine-tuning (SFT) and direct preference optimization (DPO/ORPO) on instruction and dialogue datasets to add conversational formatting and clean end-of-turn stopping.
+  \item \textbf{Full 1B Scaling:} Training the 1.0B architecture with balanced attention head geometry ($d_{\text{head}}=64$--$128$) to a full Chinchilla-optimal 20B+ token budget.
+  \item \textbf{Long-Context Adaptation:} Activating our NTK-aware RoPE scaling to extend context lengths from 2,048 to 8,192 tokens.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\small
+\bibitem{vaswani2017attention} A.~Vaswani et al., ``Attention Is All You Need,'' \emph{NeurIPS}, 2017.
+\bibitem{radford2019gpt2} A.~Radford et al., ``Language Models are Unsupervised Multitask Learners,'' OpenAI Technical Report, 2019.
+\bibitem{zhang2019rmsnorm} B.~Zhang and R.~Sennrich, ``Root Mean Square Layer Normalization,'' \emph{NeurIPS}, 2019.
+\bibitem{shazeer2020glu} N.~Shazeer, ``GLU Variants Improve Transformer,'' \emph{arXiv:2002.05202}, 2020.
+\bibitem{su2021rope} J.~Su et al., ``RoFormer: Enhanced Transformer with Rotary Position Embedding,'' \emph{arXiv:2104.09864}, 2021.
+\bibitem{hoffmann2022chinchilla} J.~Hoffmann et al., ``Training Compute-Optimal Large Language Models,'' \emph{NeurIPS}, 2022.
+\bibitem{dao2022flashattention} T.~Dao et al., ``FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness,'' \emph{NeurIPS}, 2022.
+\bibitem{zhang2022opt} S.~Zhang et al., ``OPT: Open Pre-trained Transformer Language Models,'' \emph{arXiv:2205.01068}, 2022.
+\bibitem{touvron2023llama} H.~Touvron et al., ``LLaMA: Open and Efficient Foundation Language Models,'' \emph{arXiv:2302.13971}, 2023.
+\bibitem{ainslie2023gqa} J.~Ainslie et al., ``GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints,'' \emph{EMNLP}, 2023.
+\bibitem{biderman2023pythia} S.~Biderman et al., ``Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling,'' \emph{ICML}, 2023.
+\bibitem{dey2023cerebras} N.~Dey et al., ``Cerebras-GPT: Open Compute-Optimal Language Models Trained on the Cerebras Wafer-Scale Cluster,'' \emph{arXiv:2304.03208}, 2023.
+\bibitem{bai2023qwen} J.~Bai et al., ``Qwen Technical Report,'' \emph{arXiv:2309.16609}, 2023.
+\bibitem{allal2025smollm2} L.~Ben Allal et al., ``SmolLM2: When Smol Goes Big -- Data-Centric Training of a Small Language Model,'' \emph{arXiv:2502.02737}, 2025.
+\end{thebibliography}
+
+\end{document}

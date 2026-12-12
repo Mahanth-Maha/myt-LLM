@@ -18,7 +18,7 @@ milestones/
 proposal.md
 *.sh
 
-
+prod/dev.ipynb
 
 
 
@@ -571,3 +571,4 @@ TSWLatexianTemp*
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
 dev/16_Last_Min_Improvements/models/new_arch_1.py
+!paper/*.tex

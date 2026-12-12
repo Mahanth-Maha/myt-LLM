@@ -127,10 +127,12 @@ class mytlmTokenizer:
     @torch.no_grad()
     def generate(self, model, prompt, max_pred_tokens = 50, allowed_tokens = None,
         temp = 1.0, top_k = None, top_p = None, kv_cache = True,
-        device = "cpu", stream_generate = False, no_sample = False, verbose= False):
+        device = "cpu", stream_generate = False, no_sample = False, verbose= False,
+        repetition_penalty = 1.0):
         if device == 'cpu':
             print(f'⚠️ Running inference on CPU, consider setting `device="cuda"`!')
         
+        was_training = model.training
         model.eval()
         if prompt == '':
             try:
@@ -140,19 +142,31 @@ class mytlmTokenizer:
             input_ids = torch.tensor([[star_indx]], dtype=torch.long).to(device)
         else:
             input_ids = torch.tensor([self.encode(prompt)], dtype=torch.long).to(device)
-        start_pos = input_ids.shape[1]
         kv_caches = [dict() for _ in range(model.Nx_blocks)] if kv_cache else None
 
         x = input_ids
         gen = torch.Generator(device=device)
+        pos = 0
 
         for token_iter in range(max_pred_tokens):
             if kv_cache:
-                logits = model._forward_with_cache(x[:, -1:], start_pos + token_iter, kv_caches)
+                if token_iter == 0:
+                    prefill = x[:, -model.context_length:]
+                    logits = model._forward_with_cache(prefill, 0, kv_caches)
+                    pos = prefill.shape[1]
+                else:
+                    logits = model._forward_with_cache(x[:, -1:], pos, kv_caches)
+                    pos += 1
             else:
                 logits = model(x[:, -model.context_length:])
 
-            logits = logits[:, -1, :] / temp
+            logits = logits[:, -1, :].float()
+            if repetition_penalty != 1.0:
+                prev = torch.gather(logits, 1, x)
+                prev = torch.where(prev > 0, prev / repetition_penalty, prev * repetition_penalty)
+                logits = logits.scatter(1, x, prev)
+            if not no_sample and temp > 0:
+                logits = logits / temp
 
             if top_k is not None:
                 topk_vals, topk_idx = torch.topk(logits, min(top_k, logits.size(-1)))
@@ -196,12 +210,13 @@ class mytlmTokenizer:
             x = torch.cat([x, torch.tensor([[next_token]], device=device)], dim=-1)
 
             if stream_generate:
-                print(self.decode(next_token[0][0].item()), end="", flush=True)
+                tid = next_token.item() if torch.is_tensor(next_token) else int(next_token)
+                print(self.decode(tid), end="", flush=True)
 
         out_tokens = x[0].tolist()
         out_text = self.decode(out_tokens)
         
-        model.train()
+        model.train(was_training)
         
         return out_text
     
@@ -211,6 +226,7 @@ class mytlmTokenizer:
         temp = 1.0, top_k = None, top_p = None, kv_cache = True,
         device = "cpu", no_sample = False):
 
+        was_training = model.training
         model.eval()
 
         encoded = [self.encode(p) for p in prompts]
@@ -228,19 +244,25 @@ class mytlmTokenizer:
             input_ids[i, :len(e)] = torch.tensor(e, dtype=torch.long)
 
         input_ids = input_ids.to(device)
-        start_pos = input_ids.shape[1]
         kv_caches = [dict() for _ in range(model.Nx_blocks)] if kv_cache else None
 
         x = input_ids
         gen = torch.Generator(device=device)
+        pos = 0
 
         for token_iter in range(max_pred_tokens):
             if kv_cache:
-                logits = model._forward_with_cache(x[:, -1:], start_pos + token_iter, kv_caches)
+                if token_iter == 0:
+                    prefill = x[:, -model.context_length:]
+                    logits = model._forward_with_cache(prefill, 0, kv_caches)
+                    pos = prefill.shape[1]
+                else:
+                    logits = model._forward_with_cache(x[:, -1:], pos, kv_caches)
+                    pos += 1
             else:
                 logits = model(x[:, -model.context_length:])
 
-            logits = logits[:, -1, :] / temp
+            logits = logits[:, -1, :].float() / temp
 
             if top_k is not None:
                 topk_vals, _ = torch.topk(logits, min(top_k, logits.size(-1)))
@@ -275,7 +297,7 @@ class mytlmTokenizer:
             x = torch.cat([x, next_tokens.unsqueeze(1)], dim=1)
 
         results = [self.decode(seq.tolist()) for seq in x]
-        model.train()
+        model.train(was_training)
         return results
 
 

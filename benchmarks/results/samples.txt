@@ -1,0 +1,57 @@
+================================================================================
+myT-LLM-390M Showcase Generation Samples
+Decoding: temperature=0.72, top_k=50, top_p=0.92, repetition_penalty=1.18
+================================================================================
+
+[myT-LLM-390M-v2]
+Prompt: In machine learning, a neural network is
+Output: In machine learning, a neural network is responsible for processing input
+from various sources such as visualizations, audio, and video. At its core, a
+neural network comprises three main components: an input layer, which contains
+the decision variable (often denoted by "u"), and a corresponding output layer
+that receives inputs from other layers within the system.
+
+Prompt: Photosynthesis is the biological process by which
+Output: Photosynthesis is the biological process by which plants convert sunlight
+into water and nutrients, thus supporting overall growth and development. This
+process can be described mathematically using three key parameters: (1)
+temperature, (2) light intensity, and (3) water availability.
+
+Prompt: Once upon a time
+Output: Once upon a time, there was a man named John who lived in a small town
+in the United States. He was a man who loved his family and loved his job.
+
+--------------------------------------------------------------------------------
+
+[myT-LLM-390M-v1]
+Prompt: In machine learning, a neural network is
+Output: In machine learning, a neural network is defined as follows:
+
+    **Definition**: A neural network consists of two main components: input and
+    output nodes. The input node receives data from the model, while the output
+    node produces the final prediction.
+
+Prompt: Photosynthesis is the biological process by which
+Output: Photosynthesis is the biological process by which plants convert sunlight
+into chemical energy using photosynthetic bacteria. It's important to note that
+this reaction takes place in a specific environment, such as under direct
+sunlight.
+
+Prompt: Once upon a time
+Output: Once upon a time, there was a curious little girl named Lily who loved
+playing with her toy car. She had been thinking about how to make it more fun.
+
+--------------------------------------------------------------------------------
+
+[myT-LLM-390M-v3-web]
+Prompt: The capital of France is
+Output: The capital of France is the city of Paris, which has a population of
+1.5 million people. In addition to its historical and cultural significance, it
+also offers an excellent opportunity for tourists who want to explore the
+region's rich history.
+
+Prompt: Breaking news: Scientists have discovered
+Output: Breaking news: Scientists have discovered a new way to make the body's
+cells more efficient. The discovery could help scientists better understand how
+our bodies work and what makes them function. The study, published in Nature
+Communications, was led by researchers studying cellular metabolism.

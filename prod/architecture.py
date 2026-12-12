@@ -135,11 +135,20 @@ class MultiHeadSelfAttention(nn.Module):
             K = K.repeat_interleave(self.replication_factor, dim=1)
             V = V.repeat_interleave(self.replication_factor, dim=1)
 
+        T_q, T_k = Q.size(2), K.size(2)
+        if T_q == T_k:
+            attn_mask, causal = None, True
+        elif T_q == 1:
+            attn_mask, causal = None, False
+        else:
+            attn_mask = torch.ones(T_q, T_k, dtype=torch.bool, device=Q.device).tril(diagonal=T_k - T_q)
+            causal = False
+
         sdpa = F.scaled_dot_product_attention(
-            Q, K, V, 
-            attn_mask = None, 
+            Q, K, V,
+            attn_mask=attn_mask,
             dropout_p=self.dropout if self.training else 0.0,
-            is_causal=True
+            is_causal=causal
         )
 
         output = sdpa.transpose(1, 2).contiguous().view(B, T, C)
@@ -236,7 +245,7 @@ class DecoderOnlyTransformer(nn.Module):
             x = x + self.pos_emb(positions)
         for i, block in enumerate(self.blocks):
             if self.training and self.use_checkpoint and i >= self.ckpt_start:
-                x = checkpoint(lambda t: block(t, start_pos), x, use_reentrant=False)
+                x = checkpoint(block, x, start_pos, use_reentrant=False)
             else:
                 x = block(x, start_pos)
         x = self.final_norm(x)
@@ -251,19 +260,39 @@ class DecoderOnlyTransformer(nn.Module):
         return self.lm_head(x)
 
     @torch.no_grad()
-    def generate(self, x, max_pred_tokens, temp=1.0, top_k=None, top_p=None, kv_cache = True):
+    def generate(self, x, max_pred_tokens, temp=1.0, top_k=None, top_p=None, kv_cache=True,
+                 greedy=False, repetition_penalty=1.0, generator=None):
+        was_training = self.training
         self.eval()
         target_device = x.device
         kv_caches = [dict() for _ in range(self.Nx_blocks)] if kv_cache else None
-        
-        gen = torch.Generator(device=target_device)
-        with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
+        gen = generator if generator is not None else torch.Generator(device=target_device)
+        pos = 0
+        device_type = "cuda" if target_device.type == "cuda" else "cpu"
+        with torch.autocast(device_type=device_type, dtype=torch.bfloat16, enabled=(device_type == "cuda")):
             for token_iter in range(max_pred_tokens):
                 if kv_cache:
-                    logits = self._forward_with_cache(x[:, -1:], token_iter, kv_caches)
+                    if token_iter == 0:
+                        prompt = x[:, -self.context_length:]
+                        logits = self._forward_with_cache(prompt, 0, kv_caches)
+                        pos = prompt.size(1)
+                    else:
+                        logits = self._forward_with_cache(x[:, -1:], pos, kv_caches)
+                        pos += 1
                 else:
                     logits = self(x[:, -self.context_length:])
-                logits = logits[:, -1, :] / temp
+                logits = logits[:, -1, :].float()
+
+                if repetition_penalty != 1.0:
+                    prev = torch.gather(logits, 1, x)
+                    prev = torch.where(prev > 0, prev / repetition_penalty, prev * repetition_penalty)
+                    logits = logits.scatter(1, x, prev)
+
+                if greedy or temp == 0:
+                    x = torch.cat([x, logits.argmax(-1, keepdim=True)], -1).to(target_device)
+                    continue
+
+                logits = logits / temp
 
                 if top_k is not None:
                     top_k_vals, top_k_idxs = torch.topk(logits, min(top_k, logits.size(-1)))
@@ -283,5 +312,5 @@ class DecoderOnlyTransformer(nn.Module):
 
                 prob_dist = F.softmax(logits, -1)
                 x = torch.cat([x, torch.multinomial(prob_dist, 1, generator=gen)], -1).to(target_device)
-            self.train()
-            return x
+        self.train(was_training)
+        return x
