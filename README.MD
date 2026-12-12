@@ -1,12 +1,12 @@
-<p align="center">
-  <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner" width="100%" />
-</p>
-
 <h1 align="center">🐦‍🔥 myT-LLM</h1>
 
 <p align="center">
   <strong>From-Scratch Decoder-Only Foundation Language Models (35M – 1B Parameters)</strong><br/>
   <em>myT-LLM (pronounced "mighty-LLM")</em>
+</p>
+
+<p align="center">
+  <b>Author:</b> <a href="https://mahanthyalla.in">Mahanth Yalla</a> &nbsp;|&nbsp; M.Tech Artificial Intelligence, Indian Institute of Science (IISc), Bengaluru
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <b>Author:</b> <a href="https://mahanthyalla.in">Mahanth Yalla</a> &nbsp;|&nbsp; M.Tech Artificial Intelligence, Indian Institute of Science (IISc), Bengaluru
+  <img src="./assets/images/myt_llm_banner.jpg" alt="myT-LLM Banner" width="76%" />
 </p>
 
 ---
