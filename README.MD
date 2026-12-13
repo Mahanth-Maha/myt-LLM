@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="./paper/myT_LLM_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical_Report-PDF-b31b1b?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Technical Report" /></a>
-  <a href="https://mahanth-maha.github.io/myt-LLM/"><img src="https://img.shields.io/badge/Project_Page-Live-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Page" /></a>
+  <a href="https://mahanthyalla.in/myt-LLM/"><img src="https://img.shields.io/badge/Project_Page-Live-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Page" /></a>
   <a href="https://huggingface.co/collections/myalla/myt-llm-6b1cd9826175265f252ca3e7"><img src="https://img.shields.io/badge/Hugging_Face-Collection-ffb000?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Collection" /></a>
   <a href="./benchmarks/results/BENCHMARKS.md"><img src="https://img.shields.io/badge/Benchmarks-Full_Report-16a34a?style=for-the-badge" alt="Benchmarks" /></a>
   <img src="https://img.shields.io/badge/PyTorch-BF16_%7C_FlashAttn-ee4c2c?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" />
