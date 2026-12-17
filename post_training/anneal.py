@@ -70,9 +70,13 @@ def packed_token_stream(enc, seq_len):
             yield chunk
 
 
-def load_base(base_repo, device, dropout=0.0):
-    cfg_path = hf_hub_download(repo_id=base_repo, filename="model_config.pt")
-    ckpt_path = hf_hub_download(repo_id=base_repo, filename="model.pt")
+def load_base(base_repo, device, dropout=0.0, init_ckpt=None):
+    if init_ckpt:
+        cfg_path = str(Path(init_ckpt) / "model_config.pt")
+        ckpt_path = str(Path(init_ckpt) / "model.pt")
+    else:
+        cfg_path = hf_hub_download(repo_id=base_repo, filename="model_config.pt")
+        ckpt_path = hf_hub_download(repo_id=base_repo, filename="model.pt")
     raw_cfg = torch.load(cfg_path, map_location="cpu", weights_only=False)
     cfg = dict(raw_cfg)
     cfg["dropout"] = dropout
@@ -95,6 +99,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run_name", type=str, required=True)
     parser.add_argument("--base_repo", type=str, default="myalla/myT-LLM-390M-v1")
+    parser.add_argument("--init_ckpt", type=str, default=None)
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--seq_len", type=int, default=2048)
     parser.add_argument("--micro_batch", type=int, default=8)
@@ -117,7 +122,7 @@ def main():
     amp_dtype = torch.bfloat16 if use_bf16 else torch.float16
     scaler = torch.amp.GradScaler("cuda", enabled=not use_bf16)
     enc = get_encoder()
-    model, raw_cfg = load_base(args.base_repo, device, dropout=0.0)
+    model, raw_cfg = load_base(args.base_repo, device, dropout=0.0, init_ckpt=args.init_ckpt)
     if not use_bf16:
         model = model.to(dtype=torch.float32)
     compiled = torch.compile(model) if use_bf16 else model
@@ -171,12 +176,12 @@ def main():
         scaler.update()
 
         avg_loss = step_loss / args.grad_accum
-        if step == 1 or step % 25 == 0 or step == args.steps:
+        if step == 1 or step % 10 == 0 or step == args.steps:
             elapsed = time.time() - t0
             tok_s = (step * tokens_per_step) / max(1.0, elapsed)
             print(f"[anneal] step={step}/{args.steps} loss={avg_loss:.4f} lr={lr:.2e} tok_s={tok_s:,.0f} elapsed={elapsed:.1f}s")
             history.append({"step": step, "loss": round(avg_loss, 5), "lr": lr, "elapsed_sec": round(elapsed, 1)})
-        if step % 250 == 0 or step == args.steps:
+        if step % 200 == 0 or step == args.steps:
             sd = {k: v.detach().cpu().to(torch.bfloat16) for k, v in model.state_dict().items()}
             torch.save(sd, out_dir / "model.pt")
             torch.save(raw_cfg, out_dir / "model_config.pt")
